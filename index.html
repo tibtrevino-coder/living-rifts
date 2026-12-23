@@ -1061,85 +1061,147 @@
       }
 
       // ============================================================
-      // Procedural Web Audio + Dynamic Adaptive Synth Music
+      // Procedural Web Audio + Dynamic Adaptive Synth Music (Mobile-Ready!)
       // ============================================================
       let audioCtx = null;
+      let masterGain = null;
+      let audioUnlocked = false;
       const NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
       let orbStreak = 0, lastOrbSfx = 0;
       let musicStep = 0, musicNextMs = 0, musicTimer = null;
-      const BASS_SEQ = [55, 55, 65.41, 55, 73.42, 65.41, 49, 49];
-      const ARP_SEQ = [220, 261.63, 329.63, 392, 329.63, 261.63, 293.66, 392];
+      // One octave higher than sub-bass so phone speakers reproduce it clearly!
+      const BASS_SEQ = [110, 110, 130.81, 110, 146.83, 130.81, 98, 98];
+      const ARP_SEQ = [440, 523.25, 659.25, 783.99, 659.25, 523.25, 587.33, 783.99];
+      let noiseBuf = null;
 
+      function setPlaybackSession() {
+        try {
+          if (navigator && navigator.audioSession && navigator.audioSession.type !== 'playback') {
+            navigator.audioSession.type = 'playback';
+          }
+        } catch {}
+      }
       function ensureAudio() {
         if (muted) return null;
         try {
+          setPlaybackSession();
           if (!audioCtx) {
             const AC = window.AudioContext || window.webkitAudioContext;
-            if (AC) audioCtx = new AC();
+            if (!AC) return null;
+            audioCtx = new AC();
+            const comp = audioCtx.createDynamicsCompressor();
+            comp.threshold.setValueAtTime(-16, audioCtx.currentTime);
+            comp.knee.setValueAtTime(18, audioCtx.currentTime);
+            comp.ratio.setValueAtTime(4, audioCtx.currentTime);
+            masterGain = audioCtx.createGain();
+            masterGain.gain.setValueAtTime(1.15, audioCtx.currentTime);
+            masterGain.connect(comp);
+            comp.connect(audioCtx.destination);
+            // Tiny noise burst buffer for crisp hi-hat rhythm tick
+            const nLen = Math.floor(audioCtx.sampleRate * 0.045);
+            noiseBuf = audioCtx.createBuffer(1, nLen, audioCtx.sampleRate);
+            const nd = noiseBuf.getChannelData(0);
+            for (let i = 0; i < nLen; i++) nd[i] = (Math.random() * 2 - 1) * (1 - i / nLen);
           }
-          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+          if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+          if (!audioUnlocked && audioCtx.createBuffer) {
+            const buf = audioCtx.createBuffer(1, 1, 22050);
+            const src = audioCtx.createBufferSource();
+            src.buffer = buf;
+            src.connect(audioCtx.destination);
+            src.start(0);
+            audioUnlocked = true;
+          }
         } catch { return null; }
         return audioCtx;
       }
+      const getAudioOut = () => masterGain || (audioCtx ? audioCtx.destination : null);
+      // Unlock Web Audio cleanly on first user gesture (crucial on iOS Safari!)
+      ['touchstart', 'touchend', 'pointerdown', 'click'].forEach(ev => {
+        window.addEventListener(ev, () => { if (!muted && (!audioCtx || audioCtx.state !== 'running')) ensureAudio(); }, { passive: true });
+      });
+
       function tickMusic() {
         if (muted || mode !== 'playing' || !audioCtx || audioCtx.state !== 'running') return;
         const now = performance.now();
         if (now < musicNextMs) return;
         const bpm = phaseIndex === 3 ? 148 : phaseIndex === 2 ? 134 : phaseIndex === 1 ? 120 : 108;
-        const stepMs = (60000 / bpm) * 0.5; // eighth notes
+        const stepMs = (60000 / bpm) * 0.5;
         musicNextMs = now + stepMs;
+        const out = getAudioOut();
+        if (!out) return;
         try {
           const t = audioCtx.currentTime;
           const idx = musicStep % 8;
           const bassF = BASS_SEQ[idx] * (phaseIndex >= 2 ? 1.122 : 1);
-          // Warm sub pulse
+          // Punchy phone-audible synth bass pulse
           if (idx % 2 === 0 || phaseIndex >= 2) {
             const bo = audioCtx.createOscillator(), bg = audioCtx.createGain();
             bo.type = phaseIndex >= 2 ? 'sawtooth' : 'triangle';
             bo.frequency.setValueAtTime(bassF, t);
+            const bf = audioCtx.createBiquadFilter();
+            bf.type = 'lowpass'; bf.frequency.setValueAtTime(phaseIndex >= 2 ? 950 : 620, t);
             bg.gain.setValueAtTime(0.0001, t);
-            bg.gain.linearRampToValueAtTime(phaseIndex >= 2 ? 0.022 : 0.017, t + 0.01);
-            bg.gain.exponentialRampToValueAtTime(0.0001, t + Math.min(0.24, stepMs / 1000 * 0.95));
-            bo.connect(bg); bg.connect(audioCtx.destination);
+            bg.gain.linearRampToValueAtTime(phaseIndex >= 2 ? 0.11 : 0.085, t + 0.01);
+            bg.gain.exponentialRampToValueAtTime(0.0001, t + Math.min(0.24, stepMs / 1000 * 0.92));
+            bo.connect(bf); bf.connect(bg); bg.connect(out);
             bo.start(t); bo.stop(t + 0.28);
           }
-          // Light orbital arpeggio
+          // Bright orbital arpeggio
           const ao = audioCtx.createOscillator(), ag = audioCtx.createGain();
-          ao.type = 'sine';
-          const arpF = ARP_SEQ[(musicStep + (phaseIndex * 2)) % 8] * (phaseIndex === 3 ? 1.25 : 1);
+          ao.type = 'triangle';
+          const arpF = ARP_SEQ[(musicStep + (phaseIndex * 2)) % 8] * (phaseIndex === 3 ? 1.122 : 1);
           ao.frequency.setValueAtTime(arpF, t);
           ag.gain.setValueAtTime(0.0001, t);
-          ag.gain.linearRampToValueAtTime(phaseIndex >= 1 ? 0.011 : 0.007, t + 0.008);
+          ag.gain.linearRampToValueAtTime(phaseIndex >= 1 ? 0.048 : 0.036, t + 0.008);
           ag.gain.exponentialRampToValueAtTime(0.0001, t + Math.min(0.18, stepMs / 1000 * 0.78));
-          ao.connect(ag); ag.connect(audioCtx.destination);
+          ao.connect(ag); ag.connect(out);
           ao.start(t); ao.stop(t + 0.22);
+          // Crisp soft hi-hat tick on off-beats
+          if (noiseBuf && (idx % 2 === 1 || phaseIndex >= 1)) {
+            const ns = audioCtx.createBufferSource(), hf = audioCtx.createBiquadFilter(), hg = audioCtx.createGain();
+            ns.buffer = noiseBuf;
+            hf.type = 'highpass'; hf.frequency.setValueAtTime(5200, t);
+            hg.gain.setValueAtTime(phaseIndex >= 2 ? 0.042 : 0.025, t);
+            hg.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
+            ns.connect(hf); hf.connect(hg); hg.connect(out);
+            ns.start(t);
+          }
           musicStep++;
         } catch {}
       }
       function startMusicLoop() {
+        ensureAudio();
         if (musicTimer !== null) return;
-        try { musicTimer = setInterval(tickMusic, 45); } catch {}
+        try { musicTimer = setInterval(tickMusic, 40); } catch {}
       }
       function updateMuteUI() {
         muteIcon.textContent = muted ? '🔇' : '🔊';
         startMuteBtn.textContent = muted ? '🔇 Off' : '🔊 On';
       }
       updateMuteUI();
-      function toggleMute() { muted = !muted; storageSet('living_rifts_muted', muted ? '1' : '0'); updateMuteUI(); }
+      function toggleMute() {
+        muted = !muted;
+        storageSet('living_rifts_muted', muted ? '1' : '0');
+        updateMuteUI();
+        if (!muted) { ensureAudio(); tone(523.25, 783.99, 0.14, 'triangle', 0.14, 0, true); }
+      }
 
-      function tone(f1, f2, dur, type = 'sine', vol = 0.055, delay = 0) {
+      function tone(f1, f2, dur, type = 'sine', vol = 0.12, delay = 0, forceMenu = false) {
         const ac = ensureAudio();
-        if (!ac || mode === 'menu') return;
+        if (!ac || (!forceMenu && mode === 'menu')) return;
+        const out = getAudioOut();
+        if (!out) return;
         try {
           const t = ac.currentTime + delay;
           const osc = ac.createOscillator(), gain = ac.createGain();
           osc.type = type; osc.frequency.setValueAtTime(f1, t);
-          if (f2 !== f1) osc.frequency.exponentialRampToValueAtTime(Math.max(25, f2), t + dur);
+          if (f2 !== f1) osc.frequency.exponentialRampToValueAtTime(Math.max(30, f2), t + dur);
           gain.gain.setValueAtTime(0.0001, t);
-          gain.gain.linearRampToValueAtTime(vol, t + 0.012);
+          gain.gain.linearRampToValueAtTime(vol, t + 0.01);
           gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-          osc.connect(gain); gain.connect(ac.destination);
-          osc.start(t); osc.stop(t + dur + 0.02);
+          osc.connect(gain); gain.connect(out);
+          osc.start(t); osc.stop(t + dur + 0.03);
         } catch {}
       }
       const sfxOrb = (big = false) => {
@@ -1147,22 +1209,22 @@
         orbStreak = now - lastOrbSfx < 450 ? Math.min(orbStreak + 1, NOTES.length - 1) : 0;
         lastOrbSfx = now;
         const f = NOTES[orbStreak] * (big ? 1.25 : 1);
-        tone(f, f * 1.15, 0.08, 'sine', big ? 0.05 : 0.028);
+        tone(f, f * 1.18, 0.09, 'triangle', big ? 0.12 : 0.075);
       };
-      const sfxRift = (el) => { const b = el === 'cryo' ? 350 : el === 'volt' ? 270 : el === 'solar' ? 210 : 120; tone(b * 1.6, b * 0.65, 0.3, 'triangle', 0.085); tone(b * 3, b * 4.4, 0.25, 'sine', 0.045, 0.04); };
-      const sfxZap = () => tone(920, 280, 0.09, 'sawtooth', 0.032);
-      const sfxShoot = () => tone(600, 260, 0.08, 'triangle', 0.026);
-      const sfxHit = () => { tone(180, 58, 0.22, 'sawtooth', 0.095); tone(400, 88, 0.16, 'triangle', 0.055, 0.02); };
-      const sfxBounce = () => tone(145, 250, 0.12, 'sine', 0.05);
-      const sfxSlice = () => { tone(680, 140, 0.15, 'sawtooth', 0.06); tone(980, 1380, 0.14, 'triangle', 0.045, 0.02); };
-      const sfxPowerup = () => { tone(523, 659, 0.09, 'triangle', 0.055, 0); tone(659, 784, 0.09, 'triangle', 0.055, 0.06); tone(784, 1046, 0.2, 'sine', 0.065, 0.12); };
-      const sfxLevelUp = () => { tone(440, 554, 0.12, 'triangle', 0.065, 0); tone(554, 659, 0.12, 'triangle', 0.065, 0.08); tone(659, 880, 0.28, 'sine', 0.08, 0.16); };
-      const sfxBoom = (att = 1) => { tone(135, 34, 0.42, 'sawtooth', 0.09 * att); tone(255, 52, 0.36, 'triangle', 0.07 * att, 0.02); };
-      const sfxDash = () => tone(240, 620, 0.11, 'triangle', 0.04);
-      const sfxSnapDash = () => { tone(320, 880, 0.12, 'triangle', 0.058); tone(160, 75, 0.1, 'sine', 0.05); haptic(18); };
-      const sfxCannon = (big = false) => tone(big ? 780 : 660, big ? 190 : 240, 0.08, 'triangle', big ? 0.042 : 0.028);
-      const sfxPhaseHorn = () => { tone(220, 165, 0.45, 'sawtooth', 0.075); tone(330, 220, 0.55, 'triangle', 0.06, 0.12); };
-      const sfxVictory = () => { tone(523, 523, 0.16, 'triangle', 0.08, 0); tone(659, 659, 0.16, 'triangle', 0.08, 0.14); tone(784, 784, 0.16, 'triangle', 0.08, 0.28); tone(1046, 1046, 0.48, 'sine', 0.1, 0.42); haptic([30, 40, 30, 40, 80]); };
+      const sfxRift = (el) => { const b = el === 'cryo' ? 350 : el === 'volt' ? 270 : el === 'solar' ? 220 : 150; tone(b * 1.6, b * 0.72, 0.32, 'triangle', 0.19); tone(b * 3, b * 4.4, 0.28, 'sine', 0.12, 0.04); };
+      const sfxZap = () => tone(920, 280, 0.09, 'sawtooth', 0.075);
+      const sfxShoot = () => tone(620, 260, 0.08, 'triangle', 0.065);
+      const sfxHit = () => { tone(210, 68, 0.24, 'sawtooth', 0.2); tone(420, 110, 0.18, 'triangle', 0.13, 0.02); };
+      const sfxBounce = () => tone(165, 290, 0.13, 'sine', 0.12);
+      const sfxSlice = () => { tone(680, 170, 0.16, 'sawtooth', 0.14); tone(980, 1380, 0.15, 'triangle', 0.11, 0.02); };
+      const sfxPowerup = () => { tone(523, 659, 0.09, 'triangle', 0.13, 0); tone(659, 784, 0.09, 'triangle', 0.13, 0.06); tone(784, 1046, 0.22, 'sine', 0.16, 0.12); };
+      const sfxLevelUp = () => { tone(440, 554, 0.12, 'triangle', 0.15, 0); tone(554, 659, 0.12, 'triangle', 0.15, 0.08); tone(659, 880, 0.28, 'sine', 0.18, 0.16); };
+      const sfxBoom = (att = 1) => { tone(160, 48, 0.42, 'sawtooth', 0.18 * att); tone(280, 68, 0.36, 'triangle', 0.14 * att, 0.02); };
+      const sfxDash = () => tone(260, 680, 0.12, 'triangle', 0.11);
+      const sfxSnapDash = () => { tone(360, 920, 0.13, 'triangle', 0.15); tone(190, 95, 0.11, 'sine', 0.12); haptic(18); };
+      const sfxCannon = (big = false) => tone(big ? 820 : 680, big ? 210 : 260, 0.085, 'triangle', big ? 0.11 : 0.075);
+      const sfxPhaseHorn = () => { tone(240, 180, 0.45, 'sawtooth', 0.15); tone(360, 240, 0.55, 'triangle', 0.13, 0.12); };
+      const sfxVictory = () => { tone(523, 523, 0.16, 'triangle', 0.18, 0); tone(659, 659, 0.16, 'triangle', 0.18, 0.14); tone(784, 784, 0.16, 'triangle', 0.18, 0.28); tone(1046, 1046, 0.5, 'sine', 0.22, 0.42); haptic([30, 40, 30, 40, 80]); };
 
       // ============================================================
       // Math Helpers
@@ -3656,6 +3718,8 @@
         playerNameInput.blur();
         ensureAudio();
         startMusicLoop();
+        musicNextMs = 0;
+        if (!muted) { tone(440, 587.33, 0.12, 'triangle', 0.15, 0, true); tone(587.33, 880, 0.18, 'triangle', 0.16, 0.09, true); }
         if (!unlockedSkins.has(SHIP_SKINS[selectedSkinIdx].id)) {
           selectedSkinIdx = lastUnlockedSkinIdx;
           updateSkinUI();
