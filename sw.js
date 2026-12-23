@@ -1,9 +1,11 @@
-const CACHE_NAME = 'living-rifts-v2';
+const CACHE_NAME = 'living-rifts-v3';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './assets/tailwindcss.min.js',
+  './assets/peerjs.min.js',
+  './assets/og-card.jpg',
   './assets/icon-192.png',
   './assets/icon-512.png',
   './assets/apple-touch-icon.png',
@@ -28,7 +30,6 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const isNav = e.request.mode === 'navigate' || e.request.url.endsWith('.html') || e.request.url.endsWith('/');
   if (isNav) {
-    // Network-first for HTML so updates reach phones immediately; fall back to cache offline
     e.respondWith(
       fetch(e.request)
         .then((res) => {

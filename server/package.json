@@ -1,0 +1,16 @@
+{
+  "name": "living-rifts-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Optional authoritative Node.js + WebSocket multiplayer server for Living Rifts (for App Store scale & strict mobile cellular NATs).",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

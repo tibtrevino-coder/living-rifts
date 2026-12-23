@@ -4,6 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Living Rifts — Orbital Rift Arena</title>
+  <meta name="description" content="Loop elemental cores to forge turrets, freeze domes, and black holes inside a fast shrinking-ring orbital Battle Royale. Play fullscreen on phone or desktop!" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Living Rifts" />
+  <meta property="og:url" content="https://tibtrevino-coder.github.io/living-rifts/" />
+  <meta property="og:title" content="Living Rifts — Orbital Rift Arena" />
+  <meta property="og:description" content="Loop elemental cores to forge turrets, freeze domes &amp; black holes inside a shrinking-ring Battle Royale. Play with friends!" />
+  <meta property="og:image" content="https://tibtrevino-coder.github.io/living-rifts/assets/og-card.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Living Rifts — Orbital Rift Arena" />
+  <meta name="twitter:description" content="Loop elemental cores to forge turrets, freeze domes &amp; black holes. Play solo or create a friend room!" />
+  <meta name="twitter:image" content="https://tibtrevino-coder.github.io/living-rifts/assets/og-card.jpg" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23050c17'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%2322f3e8' stroke-width='3'/%3E%3Cpath d='M16 7l5 12-5-3-5 3z' fill='%23ffb020'/%3E%3C/svg%3E" />
   <meta name="theme-color" content="#040a14" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -381,7 +394,7 @@
       </div>
 
       <!-- Play Bar -->
-      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full max-w-md px-2">
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full max-w-xl px-2">
         <input
           id="playerNameInput"
           type="text"
@@ -389,8 +402,11 @@
           placeholder="ENTER CALLSIGN"
           class="selectable hud-plate rounded-2xl px-4 py-3.5 text-sm sm:text-base font-bold tracking-wider text-center sm:text-left text-white placeholder:text-cyan-100/40 focus:outline-none focus:border-cyan-300 flex-1"
         />
-        <button id="playBtn" type="button" class="play-cta rounded-2xl px-10 py-3.5 text-base sm:text-lg font-black uppercase tracking-widest cursor-pointer">
+        <button id="playBtn" type="button" class="play-cta rounded-2xl px-8 py-3.5 text-base sm:text-lg font-black uppercase tracking-widest cursor-pointer">
           PLAY
+        </button>
+        <button id="friendsBtn" type="button" class="hud-plate rounded-2xl px-4 py-3.5 text-xs sm:text-sm font-black uppercase tracking-wider text-amber-300 border-amber-300/45 hover:border-amber-200 hover:text-white cursor-pointer shrink-0 transition">
+          👥 Friends
         </button>
       </div>
     </div>
@@ -430,6 +446,66 @@
         <button id="pauseHelpBtn" type="button" class="rounded-xl py-2.5 text-xs font-bold uppercase tracking-wider bg-amber-400/15 hover:bg-amber-400/25 border border-amber-300/40 text-amber-200 cursor-pointer">How to Play</button>
         <button id="quitBtn" type="button" class="rounded-xl py-2.5 text-xs font-bold uppercase tracking-wider bg-slate-900/90 hover:bg-slate-800 border border-cyan-200/20 text-cyan-100 cursor-pointer">Title Screen</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Play With Friends (Zero-Setup P2P Room Lobby) -->
+  <div id="multiplayerOverlay" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-[#030914]/86 overflow-y-auto">
+    <div class="hud-plate rounded-3xl p-4 sm:p-5 max-w-md w-full my-auto border-amber-300/40">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div>
+          <div class="text-[10px] font-black uppercase tracking-[0.2em] text-amber-300">Live Friend Room</div>
+          <h2 class="text-xl sm:text-2xl font-black text-white leading-tight">Play Together</h2>
+        </div>
+        <button id="closeMpBtn" type="button" aria-label="Close lobby" class="hud-pill w-9 h-9 rounded-full text-sm font-black text-cyan-200 hover:text-white cursor-pointer">✕</button>
+      </div>
+
+      <!-- Entry View: Create or Join -->
+      <div id="mpEntryView" class="space-y-3">
+        <button id="createRoomBtn" type="button" class="play-cta w-full rounded-2xl py-3 text-sm font-black uppercase tracking-widest cursor-pointer">
+          ✦ Create Room
+        </button>
+        <div class="flex items-center gap-2 text-[10px] uppercase tracking-widest text-cyan-100/50">
+          <span class="flex-1 h-px bg-cyan-200/15"></span><span>Or Join Code</span><span class="flex-1 h-px bg-cyan-200/15"></span>
+        </div>
+        <div class="flex gap-2">
+          <input id="joinCodeInput" type="text" maxlength="6" placeholder="ROOM CODE" class="selectable hud-plate rounded-xl px-3 py-2.5 text-sm font-black uppercase tracking-[0.2em] text-center text-white placeholder:text-cyan-100/35 focus:outline-none focus:border-amber-300 flex-1" />
+          <button id="joinRoomBtn" type="button" class="rounded-xl px-5 py-2.5 text-xs font-black uppercase tracking-wider bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/55 text-amber-200 cursor-pointer shrink-0">Join</button>
+        </div>
+        <div class="text-[10px] text-cyan-100/60 leading-snug text-center">
+          Direct peer-to-peer rooms (no account needed). AI bots fill empty slots up to 10 pilots!
+        </div>
+      </div>
+
+      <!-- Active Lobby View -->
+      <div id="mpLobbyView" class="hidden space-y-3">
+        <div class="rounded-2xl bg-slate-950/90 border border-cyan-300/35 p-3 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[9px] font-bold uppercase tracking-[0.2em] text-cyan-300/75">Room Code</div>
+            <div id="mpRoomCode" class="text-2xl font-black font-mono tracking-[0.25em] text-amber-300">----</div>
+          </div>
+          <button id="shareRoomBtn" type="button" class="rounded-xl px-3.5 py-2 text-xs font-black uppercase tracking-wider bg-cyan-400/20 hover:bg-cyan-400/35 border border-cyan-300/55 text-cyan-200 cursor-pointer">
+            Share Link
+          </button>
+        </div>
+
+        <div class="rounded-2xl bg-slate-950/80 border border-cyan-200/20 p-2.5">
+          <div class="text-[10px] font-black uppercase tracking-wider text-cyan-200/80 mb-1.5">Pilots in Room</div>
+          <div id="mpRoster" class="flex flex-col gap-1.5 text-xs"></div>
+        </div>
+
+        <button id="mpStartBtn" type="button" class="play-cta hidden w-full rounded-2xl py-3 text-sm font-black uppercase tracking-widest cursor-pointer">
+          Launch Match
+        </button>
+        <div id="mpGuestWait" class="hidden text-center text-xs font-bold text-amber-200 py-2">
+          Waiting for host to start the match…
+        </div>
+        <button id="leaveRoomBtn" type="button" class="w-full rounded-xl py-2 text-xs font-bold uppercase tracking-wider text-rose-300/85 hover:text-rose-200 cursor-pointer">
+          Leave Room
+        </button>
+      </div>
+
+      <div id="mpStatus" class="mt-2.5 text-center text-[11px] font-semibold text-cyan-200/85 min-h-[1rem]"></div>
     </div>
   </div>
 
@@ -829,6 +905,32 @@
       const endShardsEarnedEl = document.getElementById('endShardsEarned');
       const endShardsDetailEl = document.getElementById('endShardsDetail');
       const endQuestBonusEl = document.getElementById('endQuestBonus');
+      const friendsBtn = document.getElementById('friendsBtn');
+      const multiplayerOverlay = document.getElementById('multiplayerOverlay');
+      const closeMpBtn = document.getElementById('closeMpBtn');
+      const mpEntryView = document.getElementById('mpEntryView');
+      const mpLobbyView = document.getElementById('mpLobbyView');
+      const createRoomBtn = document.getElementById('createRoomBtn');
+      const joinCodeInput = document.getElementById('joinCodeInput');
+      const joinRoomBtn = document.getElementById('joinRoomBtn');
+      const mpRoomCodeEl = document.getElementById('mpRoomCode');
+      const shareRoomBtn = document.getElementById('shareRoomBtn');
+      const mpRosterEl = document.getElementById('mpRoster');
+      const mpStartBtn = document.getElementById('mpStartBtn');
+      const mpGuestWaitEl = document.getElementById('mpGuestWait');
+      const leaveRoomBtn = document.getElementById('leaveRoomBtn');
+      const mpStatusEl = document.getElementById('mpStatus');
+
+      // Live P2P Friend Room state (zero overhead in solo mode)
+      let netRole = 'solo'; // 'solo' | 'host' | 'guest'
+      let netRoomCode = '';
+      let netPeer = null;
+      let netHostConn = null;
+      const netGuests = new Map(); // peerId -> { conn, name, skinId, runnerId, input: { a, d, f, tap } }
+      let myRunnerId = 0;
+      let netSnapTimer = 0;
+      let netInputTimer = 0;
+      let peerJsPromise = null;
 
       playerNameInput.value = storageGet('living_rifts_name', '');
       startBestScoreEl.textContent = bestScore.toLocaleString();
@@ -1362,14 +1464,36 @@
           const rawName = playerNameInput.value.trim();
           storageSet('living_rifts_name', rawName);
           player = createRunner(true, 0, (rawName || 'You').slice(0, 14));
+          myRunnerId = player.id;
           runners.push(player);
           camX = 0; camY = 0; camZoom = 1;
         } else {
           player = null; camX = 0; camY = 0; camZoom = 0.72;
         }
 
-        const totalBots = includePlayer ? BOT_COUNT : BOT_COUNT + 1;
-        for (let i = 0; i < totalBots; i++) runners.push(createRunner(false, i, pickBotName()));
+        let spawnedGuests = 0;
+        if (includePlayer && netRole === 'host') {
+          let gIdx = 1;
+          for (const [pid, g] of netGuests.entries()) {
+            const sk = SHIP_SKINS.find(s => s.id === g.skinId) || SHIP_SKINS[gIdx % SHIP_SKINS.length];
+            const gr = createRunner(false, gIdx, (g.name || 'Friend').slice(0, 14));
+            gr.isRemote = true;
+            gr.peerId = pid;
+            gr.skinId = sk.id; gr.color = sk.color; gr.softColor = sk.soft; gr.trim = sk.trim; gr.hullDark = sk.hullDark; gr.coreColor = sk.core;
+            gr.x = Math.cos((gIdx * 2.1)) * 280; gr.y = Math.sin((gIdx * 2.1)) * 280;
+            gr.prevX = gr.x; gr.prevY = gr.y;
+            gr.trail = [{ x: gr.x, y: gr.y }];
+            gr.invuln = 2.0;
+            g.runnerId = gr.id;
+            g.input = { a: null, d: false, f: false, tap: false };
+            runners.push(gr);
+            spawnedGuests++;
+            gIdx++;
+          }
+        }
+
+        const totalBots = includePlayer ? Math.max(0, BOT_COUNT - spawnedGuests) : BOT_COUNT + 1;
+        for (let i = 0; i < totalBots; i++) runners.push(createRunner(false, i + spawnedGuests, pickBotName()));
         for (let i = 0; i < TARGET_ORBS; i++) spawnOrb();
         for (let i = 0; i < TARGET_CORES; i++) spawnCore(ELEMENT_KEYS[i % ELEMENT_KEYS.length]);
 
@@ -1622,7 +1746,7 @@
 
       function eliminateRunner(victim, killer, reason) {
         victim.alive = false;
-        victim.respawnTimer = (victim.isPlayer || respawnsLocked) ? 9999 : (2.8 + Math.random() * 1.4);
+        victim.respawnTimer = (victim.isPlayer || victim.isRemote || respawnsLocked) ? 9999 : (2.8 + Math.random() * 1.4);
         spawnBurstOrbs(victim.x, victim.y, 9, victim.color, clamp(160 + victim.score * 0.2, 160, 420));
         if (Math.random() < 0.48) spawnPickup(null, { x: victim.x, y: victim.y });
         burst(victim.x, victim.y, 20, victim.color, 320, 4.2, 0.65);
@@ -1641,12 +1765,29 @@
           }
         }
 
+        if (victim.isRemote && netRole === 'host' && victim.peerId) {
+          const g = netGuests.get(victim.peerId);
+          if (g && g.conn && g.conn.open) {
+            try { g.conn.send({ t: 'over', won: false, reason: killer ? `${reason} by ${killer.name}` : reason }); } catch {}
+          }
+        }
+
         if (victim.isPlayer && mode === 'playing') {
+          if (netRole === 'host') broadcastMatchEndToSurvivors();
           finishMatch(false, killer ? `${reason} by ${killer.name}` : reason);
-        } else if (respawnsLocked && mode === 'playing' && player && player.alive) {
+        } else if (respawnsLocked && mode === 'playing') {
           const remaining = runners.filter(r => r.alive);
-          if (remaining.length === 1 && remaining[0].isPlayer) {
-            finishMatch(true, 'Victory!');
+          if (remaining.length === 1) {
+            const champ = remaining[0];
+            if (champ.isPlayer) {
+              if (netRole === 'host') broadcastMatchEndToSurvivors(champ.id);
+              finishMatch(true, 'Victory!');
+            } else if (champ.isRemote && netRole === 'host' && champ.peerId) {
+              const g = netGuests.get(champ.peerId);
+              if (g && g.conn && g.conn.open) {
+                try { g.conn.send({ t: 'over', won: true, reason: 'Victory Royale!' }); } catch {}
+              }
+            }
           }
         }
       }
@@ -1889,6 +2030,10 @@
       // ============================================================
       function update(dt) {
         worldTime += dt;
+        if (netRole === 'guest' && mode === 'playing') {
+          updateGuestClient(dt);
+          return;
+        }
 
         // Victory fireworks!
         if (victoryMode && mode === 'gameover') {
@@ -2200,6 +2345,8 @@
               r.fireCd = (oc ? 0.13 : 0.22) / r.mods.fireRate;
               sfxCannon(!!r.mods.pierce || cannons > 1);
             }
+          } else if (r.isRemote && netRole === 'host') {
+            driveRemoteRunner(r, dt);
           } else {
             updateBot(r, dt);
           }
@@ -2432,6 +2579,10 @@
 
         hudAccum += dt;
         if (mode === 'playing' && hudAccum >= 0.125) { hudAccum = 0; updateHUD(false); }
+        if (netRole === 'host' && mode === 'playing') {
+          netSnapTimer -= dt;
+          if (netSnapTimer <= 0) { netSnapTimer = 0.05; broadcastSnapshot(); }
+        }
       }
 
       const screenToWorld = (sx, sy) => ({ x: (sx - width * 0.5) / camZoom + camX, y: (sy - height * 0.5) / camZoom + camY });
@@ -3554,6 +3705,7 @@
 
       window.addEventListener('keydown', (e) => {
         if (document.activeElement === playerNameInput) { if (e.code === 'Enter') startGame(); return; }
+        if (document.activeElement === joinCodeInput) { if (e.code === 'Enter') joinRoom(joinCodeInput.value); return; }
         if (e.code === 'Tab' && mode === 'playing') { e.preventDefault(); toggleMap(); return; }
         if (mapOpen && (e.code === 'Escape' || e.code === 'Tab')) { e.preventDefault(); closeMap(); return; }
         if (mode === 'help') {
@@ -3766,8 +3918,11 @@
       nextSkinBtn.addEventListener('click', (e) => { e.stopPropagation(); cycleSkin(1); });
       updateSkinUI();
 
-      document.getElementById('playBtn').addEventListener('click', startGame);
-      document.getElementById('replayBtn').addEventListener('click', startGame);
+      document.getElementById('playBtn').addEventListener('click', () => { if (netRole !== 'solo') leaveRoom(); startGame(); });
+      document.getElementById('replayBtn').addEventListener('click', () => {
+        if (netRole === 'host') startMpHostMatch();
+        else { if (netRole === 'guest') leaveRoom(); startGame(); }
+      });
       document.getElementById('resumeBtn').addEventListener('click', togglePause);
       document.getElementById('quitBtn').addEventListener('click', returnToTitle);
       document.getElementById('menuBtn').addEventListener('click', returnToTitle);
@@ -3777,6 +3932,409 @@
       muteBtn.addEventListener('click', toggleMute);
       startMuteBtn.addEventListener('click', toggleMute);
       document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'playing') togglePause(); lastFrame = performance.now(); });
+
+      // ============================================================
+      // Live P2P Friend Rooms (PeerJS WebRTC + Shareable Invite Link)
+      // ============================================================
+      function mpSetStatus(msg, color = '#a5f3fc') {
+        mpStatusEl.textContent = msg;
+        mpStatusEl.style.color = color;
+      }
+      function loadPeerJS() {
+        if (window.Peer) return Promise.resolve();
+        if (peerJsPromise) return peerJsPromise;
+        peerJsPromise = new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = './assets/peerjs.min.js';
+          s.async = true;
+          s.onload = () => resolve();
+          s.onerror = () => {
+            peerJsPromise = null;
+            reject(new Error('Multiplayer module unavailable offline'));
+          };
+          document.head.appendChild(s);
+        });
+        return peerJsPromise;
+      }
+      function genRoomCode() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let out = '';
+        for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+        return out;
+      }
+      function openMpModal() {
+        multiplayerOverlay.classList.remove('hidden');
+        multiplayerOverlay.classList.add('flex');
+      }
+      function closeMpModal() {
+        multiplayerOverlay.classList.add('hidden');
+        multiplayerOverlay.classList.remove('flex');
+      }
+      function renderMpRoster(list = null) {
+        mpRosterEl.innerHTML = '';
+        const rows = list || (() => {
+          const sk = SHIP_SKINS[selectedSkinIdx] || SHIP_SKINS[0];
+          const r = [{ name: (playerNameInput.value.trim() || 'Host').slice(0, 14), color: sk.color, role: 'HOST' }];
+          for (const g of netGuests.values()) {
+            const gs = SHIP_SKINS.find(s => s.id === g.skinId) || SHIP_SKINS[1];
+            r.push({ name: (g.name || 'Friend').slice(0, 14), color: gs.color, role: 'READY' });
+          }
+          return r;
+        })();
+        rows.forEach(p => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-900/90 border border-cyan-200/15';
+          const left = document.createElement('div');
+          left.className = 'flex items-center gap-2 min-w-0';
+          const dot = document.createElement('span');
+          dot.className = 'w-2.5 h-2.5 rounded-full shrink-0';
+          dot.style.background = p.color || '#22f3e8';
+          const nm = document.createElement('span');
+          nm.className = 'font-bold text-white truncate';
+          nm.textContent = p.name;
+          left.appendChild(dot); left.appendChild(nm);
+          const badge = document.createElement('span');
+          badge.className = 'text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded ' + (p.role === 'HOST' ? 'bg-amber-400/20 text-amber-300 border border-amber-300/45' : 'bg-emerald-400/15 text-emerald-300 border border-emerald-300/40');
+          badge.textContent = p.role;
+          row.appendChild(left); row.appendChild(badge);
+          mpRosterEl.appendChild(row);
+        });
+      }
+      function broadcastLobby() {
+        const sk = SHIP_SKINS[selectedSkinIdx] || SHIP_SKINS[0];
+        const roster = [{ name: (playerNameInput.value.trim() || 'Host').slice(0, 14), color: sk.color, role: 'HOST' }];
+        for (const g of netGuests.values()) {
+          const gs = SHIP_SKINS.find(s => s.id === g.skinId) || SHIP_SKINS[1];
+          roster.push({ name: (g.name || 'Friend').slice(0, 14), color: gs.color, role: 'READY' });
+        }
+        renderMpRoster(roster);
+        for (const g of netGuests.values()) {
+          if (g.conn && g.conn.open) {
+            try { g.conn.send({ t: 'lobby', code: netRoomCode, roster }); } catch {}
+          }
+        }
+      }
+      function destroyPeer() {
+        try { if (netHostConn) netHostConn.close(); } catch {}
+        for (const g of netGuests.values()) { try { g.conn.close(); } catch {} }
+        netGuests.clear();
+        try { if (netPeer) netPeer.destroy(); } catch {}
+        netHostConn = null; netPeer = null; netRole = 'solo'; netRoomCode = '';
+      }
+      function leaveRoom() {
+        destroyPeer();
+        mpLobbyView.classList.add('hidden');
+        mpEntryView.classList.remove('hidden');
+        mpStartBtn.classList.add('hidden');
+        mpGuestWaitEl.classList.add('hidden');
+        mpStatusEl.textContent = '';
+      }
+      function makePeerConfig() {
+        return {
+          debug: 0,
+          config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] }
+        };
+      }
+      async function createRoom() {
+        ensureAudio();
+        leaveRoom();
+        mpSetStatus('Creating live room…');
+        try { await loadPeerJS(); } catch (err) { mpSetStatus(err.message, '#fb7185'); return; }
+        const code = genRoomCode();
+        const peerId = `livingrifts-v1-${code}`;
+        try {
+          netPeer = new window.Peer(peerId, makePeerConfig());
+        } catch { mpSetStatus('WebRTC unavailable on this browser.', '#fb7185'); return; }
+        netPeer.on('open', () => {
+          netRole = 'host';
+          netRoomCode = code;
+          mpRoomCodeEl.textContent = code;
+          mpEntryView.classList.add('hidden');
+          mpLobbyView.classList.remove('hidden');
+          mpStartBtn.classList.remove('hidden');
+          mpGuestWaitEl.classList.add('hidden');
+          broadcastLobby();
+          mpSetStatus('Share link or code with friends!', '#34d399');
+        });
+        netPeer.on('connection', (conn) => {
+          if (netGuests.size >= 5) { try { conn.close(); } catch {} return; }
+          conn.on('data', (msg) => {
+            if (!msg || typeof msg !== 'object') return;
+            if (msg.t === 'hello') {
+              netGuests.set(conn.peer, {
+                conn, name: String(msg.name || 'Friend').slice(0, 14),
+                skinId: String(msg.skinId || 'solaris'),
+                runnerId: -1, input: { a: null, d: false, f: false, tap: false }
+              });
+              broadcastLobby();
+              mpSetStatus(`${netGuests.size} friend(s) connected!`, '#34d399');
+            } else if (msg.t === 'in') {
+              const g = netGuests.get(conn.peer);
+              if (g) {
+                if (typeof msg.a === 'number' && Number.isFinite(msg.a)) g.input.a = msg.a;
+                else g.input.a = null;
+                if (msg.d && !g.input.d) g.input.tap = true;
+                g.input.d = !!msg.d;
+                g.input.f = !!msg.f;
+              }
+            }
+          });
+          conn.on('close', () => {
+            netGuests.delete(conn.peer);
+            broadcastLobby();
+          });
+        });
+        netPeer.on('error', (err) => {
+          mpSetStatus(`Connection issue: ${err && err.type ? err.type : 'retry'}`, '#fb7185');
+        });
+      }
+      async function joinRoom(rawCode) {
+        ensureAudio();
+        const code = String(rawCode || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+        if (code.length < 4) { mpSetStatus('Enter a valid 4-letter room code.', '#fbbf24'); return; }
+        leaveRoom();
+        mpSetStatus(`Joining room ${code}…`);
+        try { await loadPeerJS(); } catch (err) { mpSetStatus(err.message, '#fb7185'); return; }
+        try {
+          netPeer = new window.Peer(undefined, makePeerConfig());
+        } catch { mpSetStatus('WebRTC unavailable on this browser.', '#fb7185'); return; }
+        netPeer.on('open', () => {
+          const conn = netPeer.connect(`livingrifts-v1-${code}`, { reliable: false });
+          netHostConn = conn;
+          conn.on('open', () => {
+            netRole = 'guest';
+            netRoomCode = code;
+            mpRoomCodeEl.textContent = code;
+            mpEntryView.classList.add('hidden');
+            mpLobbyView.classList.remove('hidden');
+            mpStartBtn.classList.add('hidden');
+            mpGuestWaitEl.classList.remove('hidden');
+            const mySkin = SHIP_SKINS[unlockedSkins.has(SHIP_SKINS[selectedSkinIdx].id) ? selectedSkinIdx : lastUnlockedSkinIdx];
+            const myName = (playerNameInput.value.trim() || 'Guest').slice(0, 14);
+            try { conn.send({ t: 'hello', name: myName, skinId: mySkin.id }); } catch {}
+            mpSetStatus('Connected! Waiting for host…', '#34d399');
+          });
+          conn.on('data', (msg) => {
+            if (!msg || typeof msg !== 'object') return;
+            if (msg.t === 'lobby') {
+              renderMpRoster(msg.roster || []);
+            } else if (msg.t === 'start') {
+              myRunnerId = msg.runnerId;
+              closeMpModal();
+              startGuestMatch();
+            } else if (msg.t === 'snap') {
+              applySnapshot(msg);
+            } else if (msg.t === 'over') {
+              if (mode === 'playing') finishMatch(!!msg.won, msg.reason || 'Match Over');
+            }
+          });
+          conn.on('close', () => {
+            if (mode === 'playing' && netRole === 'guest') finishMatch(false, 'Host disconnected');
+            mpSetStatus('Disconnected from host.', '#fb7185');
+            netRole = 'solo';
+          });
+        });
+        netPeer.on('error', () => {
+          mpSetStatus(`Could not reach room ${code}. Check code & retry.`, '#fb7185');
+        });
+      }
+      function shareRoomLink() {
+        const base = location.origin && location.origin !== 'null' ? `${location.origin}${location.pathname}` : 'https://tibtrevino-coder.github.io/living-rifts/';
+        const url = `${base}?room=${encodeURIComponent(netRoomCode)}`;
+        const text = `Join my Living Rifts room (${netRoomCode})!`;
+        if (navigator.share) {
+          navigator.share({ title: 'Living Rifts', text, url }).catch(() => {});
+          return;
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(() => mpSetStatus('Invite link copied!', '#34d399')).catch(() => mpSetStatus(url, '#fbbf24'));
+        } else {
+          mpSetStatus(url, '#fbbf24');
+        }
+      }
+      function startMpHostMatch() {
+        closeMpModal();
+        startGame();
+        for (const g of netGuests.values()) {
+          if (g.conn && g.conn.open) {
+            try { g.conn.send({ t: 'start', runnerId: g.runnerId }); } catch {}
+          }
+        }
+        netSnapTimer = 0;
+        broadcastSnapshot();
+      }
+      function startGuestMatch() {
+        playerNameInput.blur();
+        ensureAudio();
+        startMusicLoop();
+        resetWorld(false);
+        mode = 'playing'; mapOpen = false;
+        questsPanel.classList.add('hidden');
+        startOverlay.classList.add('hidden');
+        helpOverlay.classList.add('hidden'); helpOverlay.classList.remove('flex');
+        mapOverlay.classList.add('hidden'); mapOverlay.classList.remove('flex');
+        pauseOverlay.classList.add('hidden'); pauseOverlay.classList.remove('flex');
+        upgradeOverlay.classList.add('hidden'); upgradeOverlay.classList.remove('flex');
+        gameOverOverlay.classList.add('hidden'); gameOverOverlay.classList.remove('flex');
+        hudEl.classList.remove('hidden'); hudEl.classList.add('flex');
+        usingKb = false; pointerActive = false; pointerInside = false;
+        resetInputState();
+        updateSteerModeUI(); updateAutoFireUI(); updateZoomUI();
+        banner(`ROOM ${netRoomCode}`, 'Live multiplayer match!', 2.2);
+      }
+      function broadcastMatchEndToSurvivors(winnerId = -1) {
+        for (const g of netGuests.values()) {
+          if (!g.conn || !g.conn.open) continue;
+          const won = winnerId >= 0 && g.runnerId === winnerId;
+          if (won) try { g.conn.send({ t: 'over', won: true, reason: 'Victory Royale!' }); } catch {}
+        }
+      }
+      function driveRemoteRunner(r, dt) {
+        const g = netGuests.get(r.peerId);
+        if (!g) { updateBot(r, dt); return; }
+        const inp = g.input;
+        if (inp.a !== null && Number.isFinite(inp.a)) {
+          const diff = normAngle(inp.a - r.angle);
+          const mt = PLAYER_TURN_RATE * r.mods.turnMult * dt;
+          r.angle = normAngle(r.angle + clamp(diff, -mt, mt));
+        }
+        if (inp.tap && (r.buffs.overclock > 0 || r.energy >= 24)) {
+          inp.tap = false;
+          r.dashBurstTimer = 0.17;
+          if (r.buffs.overclock <= 0) r.energy = Math.max(0, r.energy - 22 * r.mods.dashDrain);
+          r.invuln = Math.max(r.invuln, 0.2);
+          addShockwave(r.x, r.y, 10, 52, r.color, 0.22, 3);
+        } else inp.tap = false;
+        const wantsDash = inp.d || r.dashBurstTimer > 0;
+        r.dashing = !!(wantsDash && (r.buffs.overclock > 0 || r.dashBurstTimer > 0 || (r.dashing ? r.energy > 1 : r.energy >= 12)));
+        if (inp.f && r.fireCd <= 0 && projectiles.length < MAX_PROJECTILES) {
+          const oc = r.buffs.overclock > 0;
+          const boltSpd = 620 * (oc ? 1.15 : 1);
+          projectiles.push({
+            x: r.x + Math.cos(r.angle) * 20, y: r.y + Math.sin(r.angle) * 20,
+            vx: Math.cos(r.angle) * boltSpd, vy: Math.sin(r.angle) * boltSpd,
+            ownerId: r.id, color: r.color, life: 0.92, fromCannon: true, pierce: false, hitIds: null
+          });
+          r.fireCd = (oc ? 0.13 : 0.22) / r.mods.fireRate;
+        }
+      }
+      function broadcastSnapshot() {
+        if (netGuests.size === 0) return;
+        const snap = {
+          t: 'snap',
+          mt: Math.round(matchTime * 10) / 10,
+          pi: phaseIndex,
+          ar: Math.round(currentArenaR),
+          rs: runners.map(r => {
+            const tr = [];
+            const step = Math.max(1, Math.floor(r.trail.length / 32));
+            for (let i = 0; i < r.trail.length; i += step) tr.push(Math.round(r.trail[i].x), Math.round(r.trail[i].y));
+            if (r.trail.length > 0) {
+              const last = r.trail[r.trail.length - 1];
+              tr.push(Math.round(last.x), Math.round(last.y));
+            }
+            return {
+              id: r.id, n: r.name, sk: r.skinId, c: r.color, sc: r.softColor, tm: r.trim, hd: r.hullDark, cc: r.coreColor,
+              x: Math.round(r.x), y: Math.round(r.y), a: Math.round(r.angle * 100) / 100,
+              al: r.alive ? 1 : 0, sh: r.shields, msh: r.maxShields, os: r.overshield,
+              s: Math.round(r.score), k: r.kills, rc: r.riftsCreated, lv: r.level, xp: Math.round(r.xp), xpn: r.xpNext,
+              en: Math.round(r.energy), d: r.dashing ? 1 : 0, iv: r.invuln > 0 ? 1 : 0, bk: Math.round((r.bank || 0) * 100) / 100,
+              tr
+            };
+          }),
+          cs: cores.map(c => [Math.round(c.x), Math.round(c.y), c.type]),
+          rf: rifts.slice(0, 14).map(rf => [Math.round(rf.x), Math.round(rf.y), Math.round(rf.radius), rf.color, rf.softColor, rf.elements, Math.round(rf.age * 10) / 10, rf.life]),
+          ob: orbs.slice(0, 56).map(o => [Math.round(o.x), Math.round(o.y), o.color, Math.round(o.value)]),
+          pk: pickups.slice(0, 14).map(p => [Math.round(p.x), Math.round(p.y), p.type, Math.round(p.r)]),
+          pj: projectiles.slice(0, 36).map(p => [Math.round(p.x), Math.round(p.y), Math.round(p.vx), Math.round(p.vy), p.color, p.fromCannon ? 1 : 0]),
+          bs: boss ? [Math.round(boss.x), Math.round(boss.y), Math.round(boss.r), boss.hp, boss.maxHp] : null
+        };
+        for (const g of netGuests.values()) {
+          if (g.conn && g.conn.open) {
+            try { g.conn.send(snap); } catch {}
+          }
+        }
+      }
+      function applySnapshot(s) {
+        matchTime = s.mt || 0;
+        phaseIndex = s.pi || 0;
+        currentArenaR = s.ar || MAX_ARENA_RADIUS;
+        if (Array.isArray(s.rs)) {
+          runners = s.rs.map(d => {
+            const tr = [];
+            for (let i = 0; i + 1 < d.tr.length; i += 2) tr.push({ x: d.tr[i], y: d.tr[i + 1] });
+            return {
+              id: d.id, isPlayer: d.id === myRunnerId, name: d.n, skinId: d.sk,
+              color: d.c, softColor: d.sc, trim: d.tm, hullDark: d.hd, coreColor: d.cc,
+              x: d.x, y: d.y, prevX: d.x, prevY: d.y, angle: d.a, prevAngle: d.a,
+              vx: 0, vy: 0, alive: !!d.al, shields: d.sh, maxShields: d.msh || 3, overshield: d.os || 0,
+              score: d.s, kills: d.k, riftsCreated: d.rc, level: d.lv, xp: d.xp, xpNext: d.xpn || 100,
+              energy: d.en, dashing: !!d.d, dashVis: d.d ? 1 : 0, invuln: d.iv ? 0.5 : 0, slowTimer: 0,
+              bank: d.bk || 0, trail: tr, afterimages: [], combo: 0, buffs: {}, upgradeCounts: {},
+              mods: { riftRadius: 1, riftLife: 1, fireRate: 1, speedMult: 1, turnMult: 1, dashDrain: 1, dashMult: 1, magnetRadius: 1, blastMult: 1, buffMult: 1, siphon: 0, voltAll: false, freeVoidEvery: 0, cannons: 1, pierce: false }
+            };
+          });
+          player = runners.find(r => r.id === myRunnerId) || null;
+        }
+        if (Array.isArray(s.cs)) cores = s.cs.map(c => ({ x: c[0], y: c[1], type: c[2], r: 19, rot: worldTime * 1.4, pulse: worldTime * 3 }));
+        if (Array.isArray(s.rf)) rifts = s.rf.map(rf => ({ x: rf[0], y: rf[1], radius: rf[2], coreRadius: Math.max(12, rf[2] * 0.24), pullRadius: rf[2] * 2.2, color: rf[3], softColor: rf[4], elements: rf[5], age: rf[6], life: rf[7], igTime: 0.9, pulse: worldTime * 3 }));
+        if (Array.isArray(s.ob)) orbs = s.ob.map(o => ({ x: o[0], y: o[1], color: o[2], value: o[3], r: o[3] > 20 ? 6.5 : 4.2, pulse: worldTime * 4 }));
+        if (Array.isArray(s.pk)) pickups = s.pk.map(p => ({ x: p[0], y: p[1], type: p[2], r: p[3], pulse: worldTime * 3 }));
+        if (Array.isArray(s.pj)) projectiles = s.pj.map(p => ({ x: p[0], y: p[1], vx: p[2], vy: p[3], color: p[4], fromCannon: !!p[5], pierce: false }));
+        boss = s.bs ? { x: s.bs[0], y: s.bs[1], r: s.bs[2], hp: s.bs[3], maxHp: s.bs[4], rot: worldTime * 1.6 } : null;
+      }
+      function updateGuestClient(dt) {
+        if (bannerTimer > 0) {
+          bannerTimer -= dt;
+          if (bannerTimer <= 0) { centerBannerEl.classList.remove('opacity-100', 'scale-100'); centerBannerEl.classList.add('opacity-0', 'scale-95'); }
+        }
+        // Compute local intent & send to Host at 25 Hz
+        let kx = 0, ky = 0;
+        if (keys.has('KeyW') || keys.has('ArrowUp')) ky -= 1;
+        if (keys.has('KeyS') || keys.has('ArrowDown')) ky += 1;
+        if (keys.has('KeyA') || keys.has('ArrowLeft')) kx -= 1;
+        if (keys.has('KeyD') || keys.has('ArrowRight')) kx += 1;
+        let a = null;
+        if (kx !== 0 || ky !== 0) a = Math.atan2(ky, kx);
+        else if (joyActive && joyAngle !== null) a = joyAngle;
+        else if (!usingKb && steerMode !== 'drag' && pointerActive && pointerInside && player) {
+          const wt = screenToWorld(pointerX, pointerY);
+          if (dist(player.x, player.y, wt.x, wt.y) > 36) a = Math.atan2(wt.y - player.y, wt.x - player.x);
+        }
+        const d = !!(dashHeld || doubleTapDash || keys.has('Space') || keys.has('ShiftLeft') || keys.has('ShiftRight') || dashBuffer > 0);
+        const f = !!(fireHeld || keys.has('KeyF') || keys.has('KeyE') || keys.has('KeyJ') || autoFire);
+        netInputTimer -= dt;
+        if (netInputTimer <= 0 && netHostConn && netHostConn.open) {
+          netInputTimer = 0.04;
+          try { netHostConn.send({ t: 'in', a, d, f }); } catch {}
+        }
+        if (player && player.alive) {
+          camX = lerp(camX, player.x + Math.cos(player.angle) * (player.dashing ? 68 : 36), clamp(dt * 8, 0, 1));
+          camY = lerp(camY, player.y + Math.sin(player.angle) * (player.dashing ? 68 : 36), clamp(dt * 8, 0, 1));
+          const baseZ = clamp(Math.min(width, height) / 760, 0.72, 1.08);
+          camZoom = lerp(camZoom, baseZ * userZoom * (player.dashing ? 0.93 : 1), clamp(dt * 5.2, 0, 1));
+        }
+        hudAccum += dt;
+        if (hudAccum >= 0.12) { hudAccum = 0; updateHUD(false); }
+      }
+
+      friendsBtn.addEventListener('click', (e) => { e.stopPropagation(); openMpModal(); });
+      closeMpBtn.addEventListener('click', (e) => { e.stopPropagation(); closeMpModal(); });
+      createRoomBtn.addEventListener('click', (e) => { e.stopPropagation(); createRoom(); });
+      joinRoomBtn.addEventListener('click', (e) => { e.stopPropagation(); joinRoom(joinCodeInput.value); });
+      shareRoomBtn.addEventListener('click', (e) => { e.stopPropagation(); shareRoomLink(); });
+      mpStartBtn.addEventListener('click', (e) => { e.stopPropagation(); startMpHostMatch(); });
+      leaveRoomBtn.addEventListener('click', (e) => { e.stopPropagation(); leaveRoom(); });
+
+      // Auto-open room lobby if arriving from a friend's invite link (?room=XXXX)
+      try {
+        const inv = new URLSearchParams(window.location.search).get('room');
+        if (inv && inv.trim().length >= 4) {
+          joinCodeInput.value = inv.trim().toUpperCase().slice(0, 6);
+          openMpModal();
+          mpSetStatus(`Invited to room ${joinCodeInput.value} — tap Join!`, '#fbbf24');
+        }
+      } catch {}
 
       // ============================================================
       // Start Main Loop
