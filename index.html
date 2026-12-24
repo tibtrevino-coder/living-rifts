@@ -54,18 +54,24 @@
       }
     }
     #mobileDashBtn, #mobileFireBtn { touch-action: none; -webkit-user-select: none; }
-    #autoFireBtn, #steerModeBtn { touch-action: manipulation; -webkit-user-select: none; }
+    #autoFireBtn, #steerModeBtn, .diff-pill { touch-action: manipulation; -webkit-user-select: none; }
+    .diff-pill {
+      clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+      transition: transform 0.12s ease, filter 0.12s ease, background 0.12s ease, color 0.12s ease;
+    }
+    .diff-pill:active { transform: scale(0.95); }
     /* Compact landscape-phone layout (e.g. iPhone 844x390) */
     @media (max-height: 500px) {
-      #startOverlay { overflow-y: auto; justify-content: flex-start; gap: 0.35rem; }
-      #startHeroBlock { padding-top: 0.15rem !important; padding-bottom: 0.15rem !important; margin-top: auto !important; margin-bottom: auto !important; }
-      #startHangarWrap { margin-bottom: 0.35rem !important; }
-      #hangarCanvas { width: 140px !important; height: 74px !important; }
-      #startTitle { font-size: 2.15rem !important; line-height: 1 !important; margin-bottom: 0.2rem !important; }
-      #startTagline { font-size: 0.65rem !important; margin-bottom: 0.55rem !important; }
-      #playerNameInput, #playBtn { padding-top: 0.6rem !important; padding-bottom: 0.6rem !important; }
+      #startOverlay { overflow-y: auto; justify-content: flex-start; gap: 0.25rem; }
+      #startHeroBlock { padding-top: 0.1rem !important; padding-bottom: 0.1rem !important; margin-top: auto !important; margin-bottom: auto !important; }
+      #startHangarWrap { margin-bottom: 0.2rem !important; }
+      #hangarCanvas { width: 128px !important; height: 64px !important; }
+      #startTitle { font-size: 2.0rem !important; line-height: 1 !important; margin-bottom: 0.15rem !important; }
+      #startTagline { font-size: 0.62rem !important; margin-bottom: 0.35rem !important; }
+      #difficultyBar { margin-bottom: 0.35rem !important; }
+      #playerNameInput, #playBtn, #friendsBtn { padding-top: 0.52rem !important; padding-bottom: 0.52rem !important; }
       #startFooter { display: none !important; }
-      #introPill { bottom: auto !important; top: 64px !important; }
+      #introPill { bottom: auto !important; top: 90px !important; }
       #introPill > div { padding: 3px 10px !important; font-size: 9.5px !important; gap: 8px !important; }
       #upgradeOverlay h2 { font-size: 1.35rem !important; margin-bottom: 0.65rem !important; }
       .upgrade-card { padding: 0.65rem !important; }
@@ -370,7 +376,8 @@
           </div>
         </div>
 
-        <!-- Outside Zone Warning Chip -->
+        <!-- Active Difficulty Badge + Outside Zone Warning Chip -->
+        <div id="hudDiffBadge" class="px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.22em] border" style="background:rgba(4,10,20,0.86);border-color:rgba(34,243,232,0.45);color:#22f3e8;clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%);">PILOT</div>
         <div id="zoneWarnChip" class="hidden hud-pill rounded-full px-3 py-0.5 border-rose-400 text-[10px] font-black uppercase tracking-wider text-rose-300 danger-pulse">
           ⚠ Return to Safe Ring
         </div>
@@ -546,8 +553,19 @@
       <h1 id="startTitle" class="hero-title text-5xl sm:text-7xl font-black uppercase leading-none mb-2">
         LIVING RIFTS
       </h1>
-      <div id="startTagline" class="text-xs sm:text-sm font-bold uppercase tracking-[0.28em] text-amber-300 mb-6 drop-shadow">
+      <div id="startTagline" class="text-xs sm:text-sm font-bold uppercase tracking-[0.28em] text-amber-300 mb-3 drop-shadow">
         Loop • Forge • Outlast
+      </div>
+
+      <!-- 4-Tier Difficulty Selector -->
+      <div id="difficultyBar" class="mb-4 flex flex-col items-center gap-1 w-full max-w-md px-2">
+        <div id="difficultyPills" class="grid grid-cols-4 gap-1.5 w-full">
+          <button type="button" data-diff="recruit" class="diff-pill px-2 py-1.5 text-[10px] sm:text-[11px] font-black uppercase tracking-wider border cursor-pointer">Recruit</button>
+          <button type="button" data-diff="pilot" class="diff-pill px-2 py-1.5 text-[10px] sm:text-[11px] font-black uppercase tracking-wider border cursor-pointer">Pilot</button>
+          <button type="button" data-diff="ace" class="diff-pill px-2 py-1.5 text-[10px] sm:text-[11px] font-black uppercase tracking-wider border cursor-pointer">Ace</button>
+          <button type="button" data-diff="apex" class="diff-pill px-2 py-1.5 text-[10px] sm:text-[11px] font-black uppercase tracking-wider border cursor-pointer">Apex</button>
+        </div>
+        <div id="difficultyDesc" class="text-[9.5px] sm:text-[10.5px] font-bold tracking-wide text-cyan-200/80 whitespace-nowrap">8 Rivals · Balanced · 1.0× Rewards</div>
       </div>
 
       <!-- Play Bar -->
@@ -861,11 +879,18 @@
       const MAX_CORES = 11;
       const MAX_PICKUPS = 7;
       const MAX_RIFTS = 12;
-      const MAX_PROJECTILES = 34;
+      const MAX_PROJECTILES = 84;
       const MAX_ARCS = 20;
       const MAX_SHOCKWAVES = 18;
       const MAX_PARTICLES = 175;
       const MAX_FLOAT_TEXTS = 16;
+
+      const DIFFICULTIES = [
+        { id: 'recruit', label: 'RECRUIT', color: '#34d399', bots: 7,  botShields: 2, botSpeed: 0.84, botTurn: 5.6,  botDashCd: 4.8, botFireCd: 0,    botAggro: 0.0,  bossHp: 4, stormMult: 0.85, rewardMult: 0.85, desc: '7 Rivals · Relaxed AI · 0.85× Rewards' },
+        { id: 'pilot',   label: 'PILOT',   color: '#22f3e8', bots: 8,  botShields: 2, botSpeed: 1.00, botTurn: 6.8,  botDashCd: 3.2, botFireCd: 0,    botAggro: 0.25, bossHp: 5, stormMult: 1.00, rewardMult: 1.00, desc: '8 Rivals · Balanced · 1.0× Rewards' },
+        { id: 'ace',     label: 'ACE',     color: '#ffb020', bots: 10, botShields: 3, botSpeed: 1.15, botTurn: 8.6,  botDashCd: 2.2, botFireCd: 1.65, botAggro: 0.65, bossHp: 7, stormMult: 1.24, rewardMult: 1.45, desc: '10 Rivals · 3 Shields · Fireback · 1.45×' },
+        { id: 'apex',    label: 'APEX',    color: '#ff4f6d', bots: 12, botShields: 4, botSpeed: 1.28, botTurn: 10.8, botDashCd: 1.5, botFireCd: 1.05, botAggro: 1.0,  bossHp: 9, stormMult: 1.48, rewardMult: 2.00, desc: '12 Rivals · 4 Shields · Hunter AI · 2.0×' }
+      ];
 
       const BASE_SPEED = 264;
       const DASH_SPEED_MULT = 1.9;
@@ -968,6 +993,18 @@
       let winStreak = Number(storageGet('living_rifts_streak', '0')) || 0;
       let bestStreak = Number(storageGet('living_rifts_best_streak', '0')) || 0;
       let totalWins = Number(storageGet('living_rifts_wins', '0')) || 0;
+      let selectedDiffId = storageGet('living_rifts_diff', 'pilot');
+      if (!DIFFICULTIES.some(d => d.id === selectedDiffId)) selectedDiffId = 'pilot';
+      const currentDiff = () => DIFFICULTIES.find(d => d.id === selectedDiffId) || DIFFICULTIES[1];
+      function ensureProjectileSlot(isPlayerCannon = false) {
+        if (projectiles.length < MAX_PROJECTILES) return true;
+        if (!isPlayerCannon) return false;
+        // Never let turret or bot bolts starve the player's Pulse Cannon!
+        const evictIdx = projectiles.findIndex(p => !(p.fromCannon && player && p.ownerId === player.id));
+        if (evictIdx >= 0) { projectiles.splice(evictIdx, 1); return true; }
+        projectiles.shift();
+        return true;
+      }
       let muted = storageGet('living_rifts_muted', '0') === '1';
       let steerMode = storageGet('living_rifts_steer', 'auto');
       if (!['auto', 'mouse', 'drag'].includes(steerMode)) steerMode = 'auto';
@@ -1079,6 +1116,9 @@
       const mobileFireLabel = document.getElementById('mobileFireLabel');
       const mobileDashBtn = document.getElementById('mobileDashBtn');
       const dashBtnRing = document.getElementById('dashBtnRing');
+      const hudDiffBadgeEl = document.getElementById('hudDiffBadge');
+      const difficultyDescEl = document.getElementById('difficultyDesc');
+      const diffPillBtns = Array.from(document.querySelectorAll('.diff-pill'));
 
       const endBadgeEl = document.getElementById('endBadge');
       const endTitleEl = document.getElementById('endTitle');
@@ -1887,7 +1927,7 @@
           angle, prevAngle: angle, bank: 0,
           energy: 100, dashing: false, dashVis: 0, dashBurstTimer: 0,
           fireCd: 0, boltHits: 0,
-          shields: isPlayer ? 3 : 2, maxShields: isPlayer ? 3 : 2, overshield: 0,
+          shields: isPlayer ? 3 : currentDiff().botShields, maxShields: isPlayer ? 3 : currentDiff().botShields, overshield: 0,
           invuln: isPlayer ? 3.2 : 1.8, slowTimer: 0, siphonProgress: 0,
           buffs: { magnet: 0, overclock: 0, razor: 0, bomb: 0, echo: 0, timewarp: 0 },
           mods: {
@@ -1901,7 +1941,7 @@
           score: 0, xp: 0, xpNext: 180, level: 1,
           riftsCreated: 0, kills: 0, combo: 0, comboTimer: 0,
           alive: true, respawnTimer: 0, afterimages: [],
-          aiAngle: angle, aiTimer: 0.4 + Math.random() * 0.7, aiLooping: false, aiLoopProg: 0, aiDir: Math.random() < 0.5 ? 1 : -1, aiDashCd: 1.5 + Math.random() * 2.5
+          aiAngle: angle, aiTimer: 0.4 + Math.random() * 0.7, aiLooping: false, aiLoopProg: 0, aiDir: Math.random() < 0.5 ? 1 : -1, aiDashCd: 1.5 + Math.random() * 2.5, aiFireCd: 1.2 + Math.random() * 1.4
         };
       }
       function pickBotName() {
@@ -1951,7 +1991,8 @@
         if (typeof cancelVictoryFX === 'function') cancelVictoryFX();
         nextEventTimer = 16; pickupSpawnTimer = 4.2;
         shakeMag = 0; hitstop = 0; bannerTimer = 0;
-        peakRank = BOT_COUNT + 1; bossesKilled = 0; deathReason = 'Shields Depleted';
+        const diffCfg = currentDiff();
+        peakRank = diffCfg.bots + 1; bossesKilled = 0; deathReason = 'Shields Depleted';
         bashCount = 0; snapCount = 0; cannonHits = 0; damageTaken = 0;
 
         if (includePlayer) {
@@ -1986,7 +2027,7 @@
           }
         }
 
-        const totalBots = includePlayer ? Math.max(0, BOT_COUNT - spawnedGuests) : BOT_COUNT + 1;
+        const totalBots = includePlayer ? Math.max(0, diffCfg.bots - spawnedGuests) : Math.max(8, diffCfg.bots);
         for (let i = 0; i < totalBots; i++) runners.push(createRunner(false, i + spawnedGuests, pickBotName()));
         for (let i = 0; i < TARGET_ORBS; i++) spawnOrb();
         for (let i = 0; i < TARGET_CORES; i++) spawnCore(ELEMENT_KEYS[i % ELEMENT_KEYS.length]);
@@ -2317,11 +2358,12 @@
             g.fillStyle = '#fef3c7';
             g.fillText('ARENA CHAMPION', 600, 290);
 
-            // Callsign + Ship + Streak line
+            // Callsign + Ship + Difficulty + Streak line
+            const diffStr = snap.diffLabel ? `  ·  ${snap.diffLabel}` : '';
             const streakStr = snap.streak >= 2 ? `  ·  ${snap.streak}-WIN STREAK` : `  ·  WIN #${snap.wins}`;
             g.font = '800 22px ui-sans-serif, system-ui, sans-serif';
-            g.fillStyle = '#fbbf24';
-            g.fillText(`${snap.name.toUpperCase()}  ·  ${snap.skinName}${streakStr}`, 600, 332);
+            g.fillStyle = snap.diffColor || '#fbbf24';
+            g.fillText(`${snap.name.toUpperCase()}  ·  ${snap.skinName}${diffStr}${streakStr}`, 600, 332);
 
             // Grade stamp on top-right inside frame
             drawChamfer(1015, 76, 110, 110, 18);
@@ -2398,8 +2440,9 @@
         const liveUrl = (location.origin && location.origin !== 'null' && /^https?:/.test(location.origin) && !location.hostname.includes('127.0.0.1') && location.hostname !== 'localhost')
           ? `${location.origin}${location.pathname}`
           : 'https://tibtrevino-coder.github.io/living-rifts/';
+        const diffTxt = snap.diffLabel ? ` [${snap.diffLabel}]` : '';
         const streakTxt = snap.streak >= 2 ? ` | ${snap.streak}-Win Streak` : '';
-        const text = `ARENA CHAMPION in Living Rifts! Score ${snap.score.toLocaleString()} | ${snap.kills} KOs | Grade ${snap.grade}${streakTxt} — Think you can beat it?`;
+        const text = `ARENA CHAMPION${diffTxt} in Living Rifts! Score ${snap.score.toLocaleString()} | ${snap.kills} KOs | Grade ${snap.grade}${streakTxt} — Think you can beat it?`;
         const flashBtn = (msg) => {
           if (!shareWinLabelEl) return;
           shareWinLabelEl.textContent = msg;
@@ -2540,7 +2583,10 @@
             sfxGradeSlam();
           }, 520);
         }
-        deathReasonEl.textContent = won ? 'Last pilot standing · +1,000 Champion bonus' : reasonText;
+        const _dc = currentDiff();
+        deathReasonEl.textContent = won
+          ? `${_dc.label} · Last pilot standing · +1,000 Champion bonus`
+          : `${_dc.label} · ${reasonText}`;
 
         // Win Streak strip ("wanting it again" hook!)
         if (endStreakRowEl) {
@@ -2608,12 +2654,14 @@
             completedQuestNames.push(meta.label);
           }
         });
-        const totalEarned = baseShards + combatShards + questBonus;
+        const diffCfgEnd = currentDiff();
+        const scaledBase = Math.round((baseShards + combatShards) * diffCfgEnd.rewardMult);
+        const totalEarned = scaledBase + questBonus;
         riftShards += totalEarned;
         saveProgression();
         renderShardsUI();
         renderQuestsUI();
-        endShardsDetailEl.textContent = `(Total: ${riftShards.toLocaleString()} ◈)`;
+        endShardsDetailEl.textContent = `(${diffCfgEnd.label} ${diffCfgEnd.rewardMult}× · Total: ${riftShards.toLocaleString()} ◈)`;
         if (completedQuestNames.length > 0) {
           endQuestBonusEl.textContent = `★ Quest Complete (+${questBonus} ◈): ${completedQuestNames.join(' · ')}`;
           endQuestBonusEl.classList.remove('hidden');
@@ -2634,6 +2682,8 @@
           lastVictorySnapshot = {
             name: player.name || 'Pilot',
             skinName: SHIP_SKINS[selectedSkinIdx].name,
+            diffLabel: diffCfgEnd.label,
+            diffColor: diffCfgEnd.color,
             score: player.score,
             kills: player.kills,
             rifts: player.riftsCreated,
@@ -2758,7 +2808,8 @@
 
         if (type === 'boss') {
           const sp = safeSpawn(300);
-          boss = { x: sp.x, y: sp.y, hp: 5, maxHp: 5, r: 54, spin: 0, shockCd: 3.6, telegraph: 0, vx: 34, vy: 26, color: '#ff4f6d' };
+          const bhp = currentDiff().bossHp;
+          boss = { x: sp.x, y: sp.y, hp: bhp, maxHp: bhp, r: 54, spin: 0, shockCd: 3.6, telegraph: 0, vx: 34, vy: 26, color: '#ff4f6d' };
           activeEvent = { type: 'boss', title: 'BOSS ANOMALY', timer: 34 };
           banner('BOSS ANOMALY', 'Trap it in a loop or blast with turrets!', 2.4);
           sfxPhaseHorn();
@@ -2937,48 +2988,94 @@
       // Smart AI Bots (Respect Shrinking Containment Ring!)
       // ============================================================
       function updateBot(b, dt) {
-        b.aiTimer -= dt; b.aiDashCd -= dt;
+        const dCfg = currentDiff();
+        b.aiTimer -= dt; b.aiDashCd -= dt; b.aiFireCd = (b.aiFireCd || 1.2) - dt;
         let des = b.aiAngle, wantDash = false;
         const dc = Math.hypot(b.x, b.y);
-        if (dc > currentArenaR - 140) {
+        if (dc > currentArenaR - (140 + dCfg.botAggro * 45)) {
           des = Math.atan2(-b.y, -b.x);
           b.aiLooping = false;
+          if (dc > currentArenaR - 40 && b.energy > 35 && b.aiDashCd <= 0) wantDash = true;
         } else {
           let ax = 0, ay = 0;
           for (const rf of rifts) {
             if (rf.ownerId === b.id) continue;
             const d = dist(b.x, b.y, rf.x, rf.y);
-            if (d < rf.radius * 1.7 && d > 1) {
+            if (d < rf.radius * (1.7 + dCfg.botAggro * 0.25) && d > 1) {
               ax += (b.x - rf.x) / d; ay += (b.y - rf.y) / d;
-              if (rf.life - rf.age < 1.3 && b.energy > 42 && b.aiDashCd <= 0) wantDash = true;
+              if (rf.life - rf.age < 1.5 && b.energy > 38 && b.aiDashCd <= 0) wantDash = true;
             }
           }
           if (Math.hypot(ax, ay) > 0.25) { des = Math.atan2(ay, ax); b.aiLooping = false; }
           else if (b.aiLooping) {
-            const turn = 2.1 * dt;
+            const turn = (2.1 + dCfg.botAggro * 0.45) * dt;
             b.aiAngle = normAngle(b.aiAngle + b.aiDir * turn); b.aiLoopProg += turn; des = b.aiAngle;
-            if (b.aiLoopProg > 6.5 || b.trail.length < 4) { b.aiLooping = false; b.aiTimer = 0.8 + Math.random() * 1.0; }
+            if (b.aiLoopProg > 6.5 || b.trail.length < 4) { b.aiLooping = false; b.aiTimer = 0.75 + Math.random() * 0.85; }
           } else {
             let tgt = null;
-            for (const c of cores) { if (dist(b.x, b.y, c.x, c.y) < 320) { tgt = c; break; } }
-            if (!tgt && b.trail.length > 26 && b.aiTimer <= 0 && Math.random() < 0.52) {
-              b.aiLooping = true; b.aiLoopProg = 0; b.aiDir = Math.random() < 0.5 ? 1 : -1; b.aiAngle = b.angle;
-            }
-            if (!tgt && orbs.length > 0) {
-              let best = Infinity;
-              for (let i = 0; i < Math.min(16, orbs.length); i++) {
-                const o = orbs[(i * 7 + b.id) % orbs.length];
-                const d = dist(b.x, b.y, o.x, o.y);
-                if (d < best) { best = d; tgt = o; }
+            // On ACE / APEX, bots actively hunt nearby rivals & prioritize the player!
+            let huntTarget = null, huntDist = 360 + dCfg.botAggro * 210;
+            if (dCfg.botAggro > 0.4 && mode === 'playing') {
+              for (const t of runners) {
+                if (!t.alive || t.id === b.id) continue;
+                const td = dist(b.x, b.y, t.x, t.y);
+                const weight = t.isPlayer ? td * (dCfg.id === 'apex' ? 0.72 : 0.88) : td;
+                if (weight < huntDist) { huntDist = weight; huntTarget = t; }
               }
             }
-            if (tgt) des = Math.atan2(tgt.y - b.y, tgt.x - b.x);
+            if (huntTarget && Math.random() < (0.45 + dCfg.botAggro * 0.45)) {
+              des = Math.atan2(huntTarget.y - b.y, huntTarget.x - b.x);
+              const dReal = dist(b.x, b.y, huntTarget.x, huntTarget.y);
+              if (dReal > 160 && dReal < 340 && b.energy > 55 && b.aiDashCd <= 0 && Math.random() < dt * (1.2 + dCfg.botAggro)) {
+                wantDash = true;
+              }
+            } else {
+              for (const c of cores) { if (dist(b.x, b.y, c.x, c.y) < 320 + dCfg.botAggro * 90) { tgt = c; break; } }
+              if (!tgt && b.trail.length > 26 && b.aiTimer <= 0 && Math.random() < 0.52 + dCfg.botAggro * 0.2) {
+                b.aiLooping = true; b.aiLoopProg = 0; b.aiDir = Math.random() < 0.5 ? 1 : -1; b.aiAngle = b.angle;
+              }
+              if (!tgt && orbs.length > 0) {
+                let best = Infinity;
+                for (let i = 0; i < Math.min(16, orbs.length); i++) {
+                  const o = orbs[(i * 7 + b.id) % orbs.length];
+                  const d = dist(b.x, b.y, o.x, o.y);
+                  if (d < best) { best = d; tgt = o; }
+                }
+              }
+              if (tgt) des = Math.atan2(tgt.y - b.y, tgt.x - b.x);
+            }
           }
         }
-        if (wantDash) { b.dashing = true; b.aiDashCd = 3.2; }
-        else if (b.energy < 25 || b.aiDashCd < 2.6) b.dashing = false;
+        // Active Bot Pulse Cannon Fireback on ACE & APEX!
+        if (dCfg.botFireCd > 0 && mode === 'playing' && b.aiFireCd <= 0 && !b.isRemote && ensureProjectileSlot(false)) {
+          let shotTgt = null, bestShotD = dCfg.id === 'apex' ? 520 : 420;
+          for (const t of runners) {
+            if (!t.alive || t.id === b.id) continue;
+            const td = dist(b.x, b.y, t.x, t.y);
+            if (td < bestShotD) {
+              const ta = Math.abs(normAngle(Math.atan2(t.y - b.y, t.x - b.x) - b.angle));
+              if (ta < (dCfg.id === 'apex' ? 0.72 : 0.48)) { bestShotD = td; shotTgt = t; }
+            }
+          }
+          if (shotTgt) {
+            const boltSpd = dCfg.id === 'apex' ? 520 : 440;
+            const lead = clamp((bestShotD / boltSpd) * 0.35, 0, 0.22);
+            const aim = Math.atan2((shotTgt.y + (shotTgt.vy || 0) * lead) - b.y, (shotTgt.x + (shotTgt.vx || 0) * lead) - b.x);
+            projectiles.push({
+              x: b.x + Math.cos(aim) * 18, y: b.y + Math.sin(aim) * 18,
+              vx: Math.cos(aim) * boltSpd, vy: Math.sin(aim) * boltSpd,
+              ownerId: b.id, color: dCfg.id === 'apex' ? '#ff4f6d' : b.color,
+              life: 0.95, fromCannon: true, pierce: false, hitIds: null
+            });
+            b.aiFireCd = dCfg.botFireCd * (0.78 + Math.random() * 0.45);
+          } else {
+            b.aiFireCd = 0.28;
+          }
+        }
+        if (wantDash) { b.dashing = true; b.aiDashCd = dCfg.botDashCd * (0.85 + Math.random() * 0.3); }
+        else if (b.energy < 25 || b.aiDashCd < dCfg.botDashCd - 0.6) b.dashing = false;
         const diff = normAngle(des - b.angle);
-        b.angle = normAngle(b.angle + clamp(diff, -BOT_TURN_RATE * dt, BOT_TURN_RATE * dt));
+        b.angle = normAngle(b.angle + clamp(diff, -dCfg.botTurn * dt, dCfg.botTurn * dt));
       }
 
       // ============================================================
@@ -3060,7 +3157,7 @@
           // Smoothly shrink ring toward current phase target
           const targetR = PHASES[phaseIndex].targetR;
           if (currentArenaR > targetR) {
-            currentArenaR = Math.max(targetR, currentArenaR - (phaseIndex === 1 ? 8.8 : 6.4) * dt);
+            currentArenaR = Math.max(targetR, currentArenaR - (phaseIndex === 1 ? 8.8 : 6.4) * currentDiff().stormMult * dt);
           }
           // Pull drifting cores inside safe ring
           for (const c of cores) {
@@ -3194,6 +3291,27 @@
           const p = projectiles[i]; p.life -= dt;
           if (p.life <= 0) { projectiles.splice(i, 1); continue; }
           const pSlow = (player && player.alive && player.buffs.timewarp > 0 && p.ownerId !== player.id) ? 0.42 : 1;
+          if (p.autoHoming && p.life > 0.08) {
+            let ht = null, hd = 280;
+            if (boss) {
+              const bd = dist(p.x, p.y, boss.x, boss.y);
+              if (bd < hd + boss.r) { hd = bd; ht = boss; }
+            }
+            for (const t of runners) {
+              if (!t.alive || t.id === p.ownerId || t.dashing) continue;
+              const td = dist(p.x, p.y, t.x, t.y);
+              if (td < hd) { hd = td; ht = t; }
+            }
+            if (ht) {
+              const spdP = Math.hypot(p.vx, p.vy) || 680;
+              const curA = Math.atan2(p.vy, p.vx);
+              const tgtA = Math.atan2(ht.y - p.y, ht.x - p.x);
+              const maxTurn = (p.ocBoost ? 4.4 : 2.3) * dt;
+              const nextA = curA + clamp(normAngle(tgtA - curA), -maxTurn, maxTurn);
+              p.vx = Math.cos(nextA) * spdP;
+              p.vy = Math.sin(nextA) * spdP;
+            }
+          }
           p.x += p.vx * dt * pSlow; p.y += p.vy * dt * pSlow;
           const owner = runners.find(x => x.id === p.ownerId) || null;
           if (boss && owner && owner.isPlayer && dist(p.x, p.y, boss.x, boss.y) < boss.r + 9) {
@@ -3292,55 +3410,64 @@
               if (!introDone && !introDash) { introDash = true; updateIntroUI(); }
             } else r.dashing = false;
 
-            // Ship Pulse Cannon (Manual OR smart aim-assisted Auto-Fire!)
+            // Ship Pulse Cannon (Manual OR Hyper-Fast 360-aware aim-assisted Auto-Fire!)
             let wantsFire = fireHeld || keys.has('KeyF') || keys.has('KeyE') || keys.has('KeyJ');
             let baseFireAngle = r.angle;
+            let usedAutoFire = false;
+            const hyperFast = r.buffs.overclock > 0 || r.dashing || r.dashBurstTimer > 0;
             if (!wantsFire && autoFire) {
-              let bestTgt = null, bestDist = Infinity;
+              let bestTgt = null, bestScore = Infinity, bestDist = Infinity;
               if (boss) {
                 const bd = dist(r.x, r.y, boss.x, boss.y);
                 const ba = Math.abs(normAngle(Math.atan2(boss.y - r.y, boss.x - r.x) - r.angle));
-                if (bd < 640 && (ba < 0.98 || bd < 280)) {
-                  bestTgt = boss; bestDist = bd;
+                if (bd < 680 && (hyperFast || ba < 1.05 || bd < 290)) {
+                  bestTgt = boss; bestDist = bd; bestScore = bd * 0.92;
                 }
               }
               for (const t of runners) {
                 if (!t.alive || t.id === r.id) continue;
                 const td = dist(r.x, r.y, t.x, t.y);
-                if (td >= bestDist || td > 620) continue;
+                if (td > (hyperFast ? 650 : 680)) continue;
                 const ta = Math.abs(normAngle(Math.atan2(t.y - r.y, t.x - r.x) - r.angle));
-                if (ta < 0.95 || td < 260) {
-                  bestTgt = t; bestDist = td;
-                }
+                if (!hyperFast && ta >= 1.05 && td >= 290) continue;
+                // Slightly prefer vulnerable (non-dashing) targets so bursts connect!
+                const score = td + (t.dashing ? 220 : 0) + (t.invuln > 0 ? 180 : 0);
+                if (score < bestScore) { bestScore = score; bestDist = td; bestTgt = t; }
               }
               if (bestTgt) {
                 wantsFire = true;
-                const boltSpdEst = (r.mods.pierce ? 740 : 620) * (r.buffs.overclock > 0 ? 1.15 : 1);
-                const leadT = clamp((bestDist / boltSpdEst) * 0.45, 0, 0.32);
+                usedAutoFire = true;
+                const ocEst = r.buffs.overclock > 0;
+                const shipSpdEst = Math.hypot(r.vx, r.vy);
+                const boltSpdEst = Math.max((r.mods.pierce ? 760 : 640) * (ocEst ? 1.28 : 1), shipSpdEst + 360);
+                const leadT = clamp((bestDist / boltSpdEst) * 0.65, 0, 0.36);
                 const tx = bestTgt.x + (bestTgt.vx || 0) * leadT;
                 const ty = bestTgt.y + (bestTgt.vy || 0) * leadT;
                 baseFireAngle = Math.atan2(ty - r.y, tx - r.x);
               }
             }
-            if (wantsFire && r.fireCd <= 0 && projectiles.length < MAX_PROJECTILES) {
+            if (wantsFire && r.fireCd <= 0 && ensureProjectileSlot(true)) {
               if (!introDone && !introCombat) { introCombat = true; updateIntroUI(); }
               const oc = r.buffs.overclock > 0;
               const cannons = r.mods.cannons || 1;
-              const boltSpd = (r.mods.pierce ? 740 : 620) * (oc ? 1.15 : 1);
+              const shipSpd = Math.hypot(r.vx, r.vy);
+              const baseBoltSpd = (r.mods.pierce ? 760 : 640) * (oc ? 1.28 : 1);
+              const boltSpd = Math.max(baseBoltSpd, shipSpd + 360);
               const col = r.mods.pierce ? '#fde047' : (oc ? '#facc15' : r.color);
               const spreads = cannons === 1 ? [0] : cannons === 2 ? [-0.075, 0.075] : [-0.12, 0, 0.12];
               for (const off of spreads) {
-                if (projectiles.length >= MAX_PROJECTILES) break;
+                ensureProjectileSlot(true);
                 const a = baseFireAngle + off;
-                const nx = Math.cos(a) * 20, ny = Math.sin(a) * 20;
+                const nx = Math.cos(a) * 24 + r.vx * 0.012, ny = Math.sin(a) * 24 + r.vy * 0.012;
                 projectiles.push({
                   x: r.x + nx, y: r.y + ny,
                   vx: Math.cos(a) * boltSpd, vy: Math.sin(a) * boltSpd,
-                  ownerId: r.id, color: col, life: 0.92,
-                  fromCannon: true, pierce: !!r.mods.pierce, hitIds: null
+                  ownerId: r.id, color: col, life: oc ? 1.05 : 0.94,
+                  fromCannon: true, pierce: !!r.mods.pierce, hitIds: null,
+                  autoHoming: usedAutoFire, ocBoost: oc
                 });
               }
-              burst(r.x + Math.cos(baseFireAngle) * 19, r.y + Math.sin(baseFireAngle) * 19, 3, col, 120, 2.2, 0.14);
+              burst(r.x + Math.cos(baseFireAngle) * 20, r.y + Math.sin(baseFireAngle) * 20, 3, col, 120, 2.2, 0.14);
               r.fireCd = (oc ? 0.13 : 0.22) / r.mods.fireRate;
               sfxCannon(!!r.mods.pierce || cannons > 1);
             }
@@ -3386,7 +3513,8 @@
 
           const tw = (!r.isPlayer && player && player.alive && player.buffs.timewarp > 0) ? 0.42 : 1;
           const burstBoost = r.dashBurstTimer > 0 ? 2.28 + r.mods.dashMult : (r.dashing ? DASH_SPEED_MULT + r.mods.dashMult : 1);
-          const spd = BASE_SPEED * r.mods.speedMult * burstBoost * (r.buffs.overclock > 0 ? 1.28 : 1) * (r.slowTimer > 0 ? 0.42 : 1) * tw;
+          const botSpdMult = (!r.isPlayer && !r.isRemote) ? currentDiff().botSpeed : 1;
+          const spd = BASE_SPEED * botSpdMult * r.mods.speedMult * burstBoost * (r.buffs.overclock > 0 ? 1.28 : 1) * (r.slowTimer > 0 ? 0.42 : 1) * tw;
           const al = r.isPlayer ? clamp(dt * 24, 0, 1) : clamp(dt * 9.5, 0, 1);
           r.vx = lerp(r.vx, Math.cos(r.angle) * spd + px, al);
           r.vy = lerp(r.vy, Math.sin(r.angle) * spd + py, al);
@@ -4685,6 +4813,54 @@
           floatText(player.x, player.y - 26, autoFire ? 'AUTO-FIRE ON' : 'AUTO-FIRE OFF', '#facc15', 14);
         }
       }
+      function updateDifficultyUI() {
+        const d = currentDiff();
+        diffPillBtns.forEach(btn => {
+          const id = btn.dataset.diff;
+          const cfg = DIFFICULTIES.find(x => x.id === id) || DIFFICULTIES[1];
+          const active = id === selectedDiffId;
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+          btn.style.background = active ? cfg.color : 'rgba(6,13,25,0.88)';
+          btn.style.borderColor = active ? '#ffffffcc' : `${cfg.color}66`;
+          btn.style.color = active ? '#040a14' : cfg.color;
+          btn.style.boxShadow = active ? `0 0 16px ${cfg.color}80` : 'none';
+        });
+        if (difficultyDescEl) {
+          difficultyDescEl.textContent = d.desc;
+          difficultyDescEl.style.color = d.color;
+        }
+        if (hudDiffBadgeEl) {
+          hudDiffBadgeEl.textContent = d.label;
+          hudDiffBadgeEl.style.color = d.color;
+          hudDiffBadgeEl.style.borderColor = `${d.color}88`;
+        }
+      }
+      function setDifficulty(id) {
+        if (!DIFFICULTIES.some(x => x.id === id)) return;
+        ensureAudio();
+        selectedDiffId = id;
+        storageSet('living_rifts_diff', id);
+        updateDifficultyUI();
+        const d = currentDiff();
+        if (!muted) tone(id === 'apex' ? 220 : id === 'ace' ? 330 : 440, id === 'apex' ? 440 : 520, 0.08, 'triangle', 0.08);
+        if (mode === 'menu') {
+          // Live preview the chosen bot count behind the start screen!
+          resetWorld(false);
+        }
+      }
+      let lastDiffTap = 0;
+      diffPillBtns.forEach(btn => {
+        btn.addEventListener('pointerdown', (e) => {
+          e.stopPropagation(); e.preventDefault();
+          lastDiffTap = performance.now();
+          setDifficulty(btn.dataset.diff);
+        });
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (performance.now() - lastDiffTap < 450) return;
+          setDifficulty(btn.dataset.diff);
+        });
+      });
       function openHelp() {
         if (mode === 'help') return;
         helpReturnMode = mode;
@@ -4727,6 +4903,7 @@
       }
       updateSteerModeUI();
       updateAutoFireUI();
+      updateDifficultyUI();
 
       function startGame() {
         playerNameInput.blur();
@@ -4753,8 +4930,8 @@
         resetInputState();
         if (!introDone) { introLoop = false; introDash = false; introCombat = false; }
         updateIntroUI();
-        updateSteerModeUI(); updateAutoFireUI(); updateZoomUI(); updateHUD(true);
-        banner('IGNITION PHASE', isTouchDevice ? '2×Tap + Hold: Dash & Steer • Loop cores!' : 'Loop cores • Dash: Bash/Cut • Click/F: Fire', 2.4);
+        updateSteerModeUI(); updateAutoFireUI(); updateDifficultyUI(); updateZoomUI(); updateHUD(true);
+        banner('IGNITION PHASE', `${currentDiff().label} · ${isTouchDevice ? '2×Tap+Hold: Dash & Steer' : 'Dash: Bash/Cut · F/Click: Fire'}`, 2.4);
       }
       function togglePause() {
         if (victorySeqActive) return;
@@ -5292,7 +5469,7 @@
         hudEl.classList.remove('hidden'); hudEl.classList.add('flex');
         usingKb = false; pointerActive = false; pointerInside = false;
         resetInputState();
-        updateSteerModeUI(); updateAutoFireUI(); updateZoomUI();
+        updateSteerModeUI(); updateAutoFireUI(); updateDifficultyUI(); updateZoomUI();
         banner(`ROOM ${netRoomCode}`, 'Live multiplayer match!', 2.2);
       }
       function broadcastMatchEndToSurvivors(winnerId = -1) {
@@ -5320,13 +5497,14 @@
         } else inp.tap = false;
         const wantsDash = inp.d || r.dashBurstTimer > 0;
         r.dashing = !!(wantsDash && (r.buffs.overclock > 0 || r.dashBurstTimer > 0 || (r.dashing ? r.energy > 1 : r.energy >= 12)));
-        if (inp.f && r.fireCd <= 0 && projectiles.length < MAX_PROJECTILES) {
+        if (inp.f && r.fireCd <= 0 && ensureProjectileSlot(false)) {
           const oc = r.buffs.overclock > 0;
-          const boltSpd = 620 * (oc ? 1.15 : 1);
+          const shipSpd = Math.hypot(r.vx, r.vy);
+          const boltSpd = Math.max(640 * (oc ? 1.28 : 1), shipSpd + 360);
           projectiles.push({
-            x: r.x + Math.cos(r.angle) * 20, y: r.y + Math.sin(r.angle) * 20,
+            x: r.x + Math.cos(r.angle) * 24, y: r.y + Math.sin(r.angle) * 24,
             vx: Math.cos(r.angle) * boltSpd, vy: Math.sin(r.angle) * boltSpd,
-            ownerId: r.id, color: r.color, life: 0.92, fromCannon: true, pierce: false, hitIds: null
+            ownerId: r.id, color: oc ? '#facc15' : r.color, life: oc ? 1.05 : 0.94, fromCannon: true, pierce: false, hitIds: null
           });
           r.fireCd = (oc ? 0.13 : 0.22) / r.mods.fireRate;
         }
