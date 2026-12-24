@@ -1,4 +1,4 @@
-const CACHE_NAME = 'living-rifts-v4';
+const CACHE_NAME = 'living-rifts-v5';
 const ASSETS = [
   './',
   './index.html',
