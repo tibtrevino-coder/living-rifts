@@ -197,23 +197,72 @@
       animation: raySpin 28s linear infinite;
       pointer-events: none;
     }
+    @keyframes crownFloat {
+      0%, 100% { transform: translateY(0) scale(1); filter: drop-shadow(0 0 8px rgba(251,191,36,0.4)); }
+      50% { transform: translateY(-3px) scale(1.04); filter: drop-shadow(0 0 18px rgba(251,191,36,0.75)); }
+    }
+    .crown-live { animation: crownFloat 2.4s ease-in-out infinite; }
+    @keyframes gradeSlam {
+      0% { transform: scale(1.75) rotate(-10deg); filter: brightness(1.9); }
+      55% { transform: scale(0.92) rotate(2deg); filter: brightness(1.25); }
+      100% { transform: scale(1) rotate(0deg); filter: brightness(1); }
+    }
+    .grade-slam { animation: gradeSlam 0.42s cubic-bezier(.16,.9,.22,1) both; }
+    @keyframes ctaGoldPulse {
+      0%, 100% { box-shadow: 0 0 14px rgba(251,191,36,0.35), 0 0 28px rgba(34,243,232,0.22); }
+      50% { box-shadow: 0 0 26px rgba(251,191,36,0.72), 0 0 40px rgba(34,243,232,0.38); }
+    }
+    .win-cta-pulse {
+      background: linear-gradient(95deg, #fbbf24 0%, #fde047 50%, #f59e0b 100%) !important;
+      color: #0b1019 !important;
+      animation: ctaGoldPulse 2s ease-in-out infinite;
+    }
+    .share-win-btn {
+      background: linear-gradient(180deg, rgba(251,191,36,0.22) 0%, rgba(245,158,11,0.12) 100%);
+      border: 1px solid rgba(251,191,36,0.7);
+      color: #fde68a;
+      clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+      transition: transform 0.14s ease, filter 0.14s ease, background 0.14s ease;
+    }
+    .share-win-btn:hover { filter: brightness(1.18); transform: translateY(-1px); }
+    .share-win-btn:active { transform: scale(0.97); }
+    @keyframes slashSweepIn {
+      0% { opacity: 1; transform: scaleX(0.45) scaleY(1.18); }
+      22% { opacity: 1; transform: scaleX(1.02) scaleY(0.97); }
+      35%, 100% { opacity: 1; transform: scaleX(1) scaleY(1); }
+    }
+    .victory-slash-active { animation: slashSweepIn 0.45s cubic-bezier(.16,.9,.22,1) both; }
+    #victorySlashOverlay {
+      background: linear-gradient(180deg, transparent 0%, rgba(4,9,18,0.15) 35%, rgba(20,14,4,0.82) 48%, rgba(20,14,4,0.82) 56%, rgba(4,9,18,0.15) 68%, transparent 100%);
+    }
+    #victorySlashInner {
+      background:
+        repeating-linear-gradient(-45deg, rgba(251,191,36,0.06) 0px, rgba(251,191,36,0.06) 8px, transparent 8px, transparent 18px),
+        linear-gradient(90deg, transparent 0%, rgba(16,12,4,0.94) 16%, rgba(16,12,4,0.94) 84%, transparent 100%);
+      border-top: 2px solid #fbbf24;
+      border-bottom: 2px solid rgba(251,191,36,0.75);
+      box-shadow: 0 0 60px rgba(251,191,36,0.32), inset 0 0 32px rgba(251,191,36,0.14);
+    }
+    #hud { transition: opacity 0.35s ease; }
     @media (max-height: 500px) {
-      #gameOverOverlay { padding: 0.5rem 0.75rem !important; }
-      #endCardShell { padding: 0.65rem 1.25rem !important; max-width: 680px !important; }
-      #endCardShell > .flex.items-center.justify-center.gap-3.mb-1\.5 { margin-bottom: 0.2rem !important; }
-      #endCrestWrap svg { width: 42px !important; height: 28px !important; }
-      #endBadge { margin-bottom: 0.15rem !important; padding: 0.1rem 0.6rem !important; font-size: 9px !important; }
-      #endTitle { font-size: 1.45rem !important; }
-      #endGrade { width: 38px !important; height: 38px !important; font-size: 1.15rem !important; }
-      #deathReason { margin-bottom: 0.45rem !important; font-size: 10px !important; }
-      #endStatsGrid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 0.3rem !important; margin-bottom: 0.4rem !important; }
-      #endStatsGrid > div { padding: 0.25rem 0.5rem !important; }
-      #finalScore, #finalBest { font-size: 1.15rem !important; }
-      #endMedals { margin-bottom: 0.35rem !important; flex-wrap: nowrap !important; gap: 0.35rem !important; overflow: hidden !important; }
-      #endMedals .medal-ribbon { padding: 2px 8px !important; font-size: 9.5px !important; white-space: nowrap !important; }
-      #endShardsBox { padding: 0.25rem 0.6rem !important; margin-bottom: 0.45rem !important; }
-      #replayBtn, #menuBtn { padding-top: 0.5rem !important; padding-bottom: 0.5rem !important; font-size: 12px !important; }
-      .tac-shell { padding: 0.75rem 1.2rem !important; max-width: 680px !important; }
+      #gameOverOverlay { padding: 0.35rem 0.7rem !important; }
+      #endCardShell { padding: 0.55rem 1.2rem !important; max-width: 710px !important; }
+      #endCardShell > .flex.items-center.justify-center.gap-3.mb-1\.5 { margin-bottom: 0.15rem !important; }
+      #endCrestWrap svg { width: 38px !important; height: 25px !important; }
+      #endBadge { margin-bottom: 0.1rem !important; padding: 0.08rem 0.55rem !important; font-size: 9px !important; }
+      #endTitle { font-size: 1.38rem !important; }
+      #endGrade { width: 34px !important; height: 34px !important; font-size: 1.05rem !important; }
+      #deathReason { margin-bottom: 0.25rem !important; font-size: 9.5px !important; }
+      #endStreakRow { margin-bottom: 0.3rem !important; padding: 0.12rem 0.6rem !important; font-size: 9.5px !important; }
+      #endStatsGrid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 0.25rem !important; margin-bottom: 0.3rem !important; }
+      #endStatsGrid > div { padding: 0.2rem 0.45rem !important; }
+      #finalScore, #finalBest { font-size: 1.08rem !important; }
+      #endMedals { margin-bottom: 0.26rem !important; flex-wrap: nowrap !important; gap: 0.3rem !important; overflow: hidden !important; }
+      #endMedals .medal-ribbon { padding: 2px 7px !important; font-size: 9px !important; white-space: nowrap !important; }
+      #endShardsBox { padding: 0.2rem 0.55rem !important; margin-bottom: 0.26rem !important; }
+      #endUnlockRow { padding: 0.18rem 0.55rem !important; margin-bottom: 0.34rem !important; font-size: 9.5px !important; }
+      #replayBtn, #shareWinBtn, #menuBtn { padding-top: 0.42rem !important; padding-bottom: 0.42rem !important; font-size: 11.5px !important; }
+      .tac-shell { padding: 0.6rem 1.15rem !important; max-width: 710px !important; }
     }
     .medal-ribbon {
       display: inline-flex; align-items: center; gap: 5px;
@@ -708,6 +757,16 @@
     </div>
   </div>
 
+  <!-- Cinematic Slow-Mo Victory Banner & Fade Veil -->
+  <div id="victorySlashOverlay" class="fixed inset-0 z-30 hidden items-center justify-center pointer-events-none select-none">
+    <div id="victorySlashInner" class="w-full py-5 sm:py-7 text-center victory-slash-active">
+      <div class="text-[10px] sm:text-xs font-black uppercase tracking-[0.48em] text-amber-300/95 mb-1">Final Elimination</div>
+      <div class="text-4xl sm:text-6xl font-black uppercase tracking-[0.2em] text-amber-100 leading-none" style="text-shadow:0 0 28px rgba(251,191,36,0.55), 0 4px 18px rgba(0,0,0,0.9);">Victory Royale</div>
+      <div id="victorySlashHint" class="text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.3em] text-amber-200/60 mt-2">Arena Champion Crowned</div>
+    </div>
+  </div>
+  <div id="victoryFade" class="fixed inset-0 z-30 pointer-events-none opacity-0" style="background:radial-gradient(circle at 50% 45%, rgba(28,18,4,0.94) 0%, rgba(4,8,16,0.99) 75%);"></div>
+
   <!-- Match Complete / Arena Champion Podium (Machined Championship UI) -->
   <div id="gameOverOverlay" class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-4 overflow-hidden" style="background:rgba(2,7,16,0.86);">
     <div id="victoryRays" class="hidden victory-rays"></div>
@@ -725,9 +784,10 @@
         <h2 id="endTitle" class="text-2xl sm:text-4xl font-black uppercase tracking-[0.08em] text-white leading-none">Run Complete</h2>
         <div id="endGrade" class="grade-stamp w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center text-xl sm:text-2xl font-black text-amber-200 shrink-0">A</div>
       </div>
-      <div id="deathReason" class="text-[11px] uppercase tracking-[0.14em] text-cyan-100/65 mb-3.5 font-semibold"></div>
+      <div id="deathReason" class="text-[11px] uppercase tracking-[0.14em] text-cyan-100/65 mb-2 font-semibold"></div>
+      <div id="endStreakRow" class="hidden inline-flex items-center justify-center gap-2 px-3 py-1 mb-2.5 text-[10px] font-black uppercase tracking-[0.16em]" style="background:rgba(251,191,36,0.14);border-left:2px solid #fbbf24;border-right:2px solid rgba(251,191,36,0.45);clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%);color:#fde68a;"></div>
 
-      <div id="endStatsGrid" class="grid grid-cols-2 gap-2 mb-2.5 text-left">
+      <div id="endStatsGrid" class="grid grid-cols-2 gap-2 mb-2 text-left">
         <div class="tac-stat p-2.5">
           <div class="text-[9px] uppercase tracking-[0.18em] text-cyan-300/75 font-bold">Match Score</div>
           <div id="finalScore" class="text-xl sm:text-2xl font-black tabular-nums text-white leading-tight">0</div>
@@ -755,15 +815,26 @@
       </div>
 
       <!-- Custom Vector Medal Ribbons (zero emojis) -->
-      <div id="endMedals" class="flex flex-wrap items-center justify-center gap-1.5 mb-2.5"></div>
-      <div id="endShardsBox" class="tac-stat px-3 py-1.5 mb-3 text-center" style="border-color:rgba(34,243,232,0.38);">
+      <div id="endMedals" class="flex flex-wrap items-center justify-center gap-1.5 mb-2"></div>
+      <div id="endShardsBox" class="tac-stat px-3 py-1.5 mb-1.5 text-center" style="border-color:rgba(34,243,232,0.38);">
         <div class="text-xs font-black tracking-wider text-cyan-200">◈ <span id="endShardsEarned">+0</span> <span class="uppercase text-[10px]">Rift Shards</span> <span id="endShardsDetail" class="font-semibold text-cyan-100/65 text-[10px]"></span></div>
         <div id="endQuestBonus" class="hidden text-[10px] font-bold text-emerald-300 mt-0.5 uppercase tracking-wide"></div>
       </div>
+      <div id="endUnlockRow" class="hidden tac-stat px-3 py-1.5 mb-2.5 flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wider text-cyan-100/80 cursor-pointer" style="border-color:rgba(52,211,153,0.32);">
+        <span id="endUnlockLabel" class="truncate">Next Ship</span>
+        <div class="w-24 sm:w-32 h-1.5 bg-slate-900 overflow-hidden shrink-0" style="clip-path:polygon(2px 0,100% 0,calc(100% - 2px) 100%,0 100%);">
+          <div id="endUnlockFill" class="h-full bg-gradient-to-r from-cyan-400 to-amber-300" style="width:0%;"></div>
+        </div>
+        <span id="endUnlockMeta" class="text-amber-300 tabular-nums shrink-0">0/0</span>
+      </div>
 
       <div class="flex items-center gap-2">
-        <button id="replayBtn" type="button" class="play-cta flex-1 py-3 text-sm font-black tracking-[0.2em] uppercase cursor-pointer" style="clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);">
+        <button id="replayBtn" type="button" class="play-cta flex-1 py-3 text-sm font-black tracking-[0.18em] uppercase cursor-pointer" style="clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);">
           Deploy Again
+        </button>
+        <button id="shareWinBtn" type="button" class="hidden share-win-btn px-3.5 py-3 text-xs font-black tracking-[0.12em] uppercase cursor-pointer shrink-0 inline-flex items-center gap-1.5">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M12 10.5a2 2 0 0 0-1.54.73L5.9 8.75a2 2 0 0 0 0-1.5l4.56-2.48A2 2 0 1 0 10 3.5a2 2 0 0 0 .06.48L5.5 6.46a2 2 0 1 0 0 3.08l4.56 2.48A2 2 0 1 0 12 10.5Z" fill="currentColor"/></svg>
+          <span id="shareWinLabel">Share Win</span>
         </button>
         <button id="menuBtn" type="button" class="tac-stat px-4 py-3 text-xs font-black tracking-[0.14em] uppercase text-cyan-100/80 hover:text-white cursor-pointer shrink-0">
           Hangar
@@ -893,6 +964,9 @@
 
       let bestScore = Number(storageGet('living_rifts_best', '0')) || 0;
       let bestGrade = storageGet('living_rifts_grade', '');
+      let winStreak = Number(storageGet('living_rifts_streak', '0')) || 0;
+      let bestStreak = Number(storageGet('living_rifts_best_streak', '0')) || 0;
+      let totalWins = Number(storageGet('living_rifts_wins', '0')) || 0;
       let muted = storageGet('living_rifts_muted', '0') === '1';
       let steerMode = storageGet('living_rifts_steer', 'auto');
       if (!['auto', 'mouse', 'drag'].includes(steerMode)) steerMode = 'auto';
@@ -1020,11 +1094,33 @@
       const endCardShellEl = document.getElementById('endCardShell');
       const endGleamEl = document.getElementById('endGleam');
       const endCrestWrapEl = document.getElementById('endCrestWrap');
+      const victorySlashOverlayEl = document.getElementById('victorySlashOverlay');
+      const victorySlashInnerEl = document.getElementById('victorySlashInner');
+      const victoryFadeEl = document.getElementById('victoryFade');
+      const endStreakRowEl = document.getElementById('endStreakRow');
+      const endUnlockRowEl = document.getElementById('endUnlockRow');
+      const endUnlockLabelEl = document.getElementById('endUnlockLabel');
+      const endUnlockFillEl = document.getElementById('endUnlockFill');
+      const endUnlockMetaEl = document.getElementById('endUnlockMeta');
+      const shareWinBtn = document.getElementById('shareWinBtn');
+      const shareWinLabelEl = document.getElementById('shareWinLabel');
+      const replayBtnEl = document.getElementById('replayBtn');
 
-      // Theatrical Canvas FX state (full-screen radial flash + machined hex floor)
+      // Theatrical Canvas FX state (full-screen radial flash + machined hex floor + slow-mo finale)
       let screenFlashAlpha = 0;
       let screenFlashColor = '#fbbf24';
       let hexPattern = null;
+      let victorySeqActive = false;
+      let victorySeqTime = 0;
+      let victorySeqReason = 'Victory!';
+      let victorySlowMoScale = 1.0;
+      let victoryFadeAlpha = 0;
+      let victoryFocusPos = null;
+      let podiumRevealFade = 0;
+      let countUpRafId = 0;
+      let gradeSlamTimer = 0;
+      let lastVictorySnapshot = null;
+      const STREAK_FLAME_SVG = `<svg width="11" height="12" viewBox="0 0 12 14" fill="none" aria-hidden="true"><path d="M6.8 0.6C7 3.2 9.4 4.2 9.8 7.3C10.1 9.9 8.4 12.6 6 13.2C3.3 12.7 1.8 10.3 2.1 7.6C2.3 5.8 3.3 4.6 4.1 3.7C4 5 4.6 5.6 5.2 5.9C4.7 3.9 5.5 1.8 6.8 0.6Z" fill="#fbbf24"/><path d="M6.2 6.8C6.6 8 7.6 8.8 7.6 10.2C7.6 11.4 6.9 12.3 6 12.6C4.9 12.2 4.3 11.3 4.4 10.1C4.5 9 5.3 8.1 6.2 6.8Z" fill="#fef08a"/></svg>`;
 
       // Bespoke inline vector SVG crests & module glyphs (no cheesy system emojis!)
       const CHAMPION_CREST_SVG = `<svg width="64" height="44" viewBox="0 0 64 44" fill="none" aria-hidden="true">
@@ -1520,6 +1616,19 @@
       const sfxSnapDash = () => { tone(260, 740, 0.13, 'sawtooth', 0.13, 0, false, 1800); tone(165, 72, 0.12, 'sine', 0.13); haptic(18); };
       const sfxCannon = (big = false) => tone(big ? 740 : 620, big ? 175 : 210, 0.08, 'sawtooth', big ? 0.1 : 0.068, 0, false, 2100);
       const sfxPhaseHorn = () => { tone(146.83, 110, 0.55, 'sawtooth', 0.17, 0, false, 780); tone(220, 146.83, 0.65, 'sawtooth', 0.12, 0.08, false, 920); };
+      const sfxVictoryDrop = () => {
+        tone(220, 48, 0.92, 'sawtooth', 0.22, 0, false, 680);
+        tone(146.83, 36.7, 1.15, 'sine', 0.26, 0.02);
+        tone(293.66, 293.66, 0.95, 'sawtooth', 0.09, 0.22, false, 1100);
+        tone(440, 440, 0.95, 'sawtooth', 0.09, 0.28, false, 1300);
+        tone(587.33, 587.33, 1.1, 'sine', 0.11, 0.34);
+        haptic([35, 30, 50, 35, 90]);
+      };
+      const sfxGradeSlam = () => {
+        tone(587.33, 880, 0.12, 'sawtooth', 0.12, 0, false, 1900);
+        tone(1174.66, 1174.66, 0.32, 'sine', 0.14, 0.04);
+        haptic(26);
+      };
       const sfxVictory = () => { tone(293.66, 293.66, 0.18, 'sawtooth', 0.14, 0, false, 1500); tone(440, 440, 0.18, 'sawtooth', 0.15, 0.14, false, 1700); tone(587.33, 587.33, 0.22, 'sawtooth', 0.16, 0.28, false, 2000); tone(880, 880, 0.55, 'sine', 0.18, 0.42); haptic([30, 40, 30, 40, 80]); };
 
       // ============================================================
@@ -1837,6 +1946,7 @@
         currentArenaR = MAX_ARENA_RADIUS;
         matchTime = 0; phaseIndex = 0; respawnsLocked = false; outsideTimer = 0;
         victoryMode = false; victoryFxTimer = 0;
+        if (typeof cancelVictoryFX === 'function') cancelVictoryFX();
         nextEventTimer = 16; pickupSpawnTimer = 4.2;
         shakeMag = 0; hitstop = 0; bannerTimer = 0;
         peakRank = BOT_COUNT + 1; bossesKilled = 0; deathReason = 'Shields Depleted';
@@ -1997,14 +2107,379 @@
       }
 
       // ============================================================
-      // Damage, Elimination & Victory Royale
+      // Damage, Elimination, Slow-Mo Victory Finale & Share Card
       // ============================================================
+      function cancelVictoryFX() {
+        victorySeqActive = false;
+        victorySeqTime = 0;
+        victorySlowMoScale = 1.0;
+        victoryFadeAlpha = 0;
+        victoryFocusPos = null;
+        podiumRevealFade = 0;
+        if (countUpRafId) { cancelAnimationFrame(countUpRafId); countUpRafId = 0; }
+        if (gradeSlamTimer) { clearTimeout(gradeSlamTimer); gradeSlamTimer = 0; }
+        if (victorySlashOverlayEl) { victorySlashOverlayEl.classList.add('hidden'); victorySlashOverlayEl.classList.remove('flex'); }
+        if (victoryFadeEl) victoryFadeEl.style.opacity = '0';
+        if (hudEl) hudEl.style.opacity = '';
+        if (endCrestWrapEl) endCrestWrapEl.classList.remove('crown-live');
+        if (endGradeEl) endGradeEl.classList.remove('grade-slam');
+        if (replayBtnEl) replayBtnEl.classList.remove('win-cta-pulse');
+      }
+
+      function triggerVictorySequence(reasonText = 'Victory!', focusPos = null) {
+        if (victorySeqActive || mode !== 'playing') return;
+        victorySeqActive = true;
+        victorySeqTime = 0;
+        victorySeqReason = reasonText;
+        victorySlowMoScale = 0.14;
+        victoryFadeAlpha = 0;
+        victoryFocusPos = focusPos ? { x: focusPos.x, y: focusPos.y } : (player ? { x: player.x, y: player.y } : { x: 0, y: 0 });
+        resetInputState();
+        introPill.classList.add('hidden');
+        zoneWarnChipEl.classList.add('hidden');
+        zoneFlash.style.opacity = '0';
+        if (hudEl) hudEl.style.opacity = '0';
+        centerBannerEl.classList.remove('opacity-100', 'scale-100');
+        centerBannerEl.classList.add('opacity-0', 'scale-95');
+
+        // Theatrical final-KO punch in golden slow motion
+        screenFlashColor = '#fbbf24';
+        screenFlashAlpha = 0.72;
+        shakeMag = Math.max(shakeMag, 14);
+        const fx = victoryFocusPos.x, fy = victoryFocusPos.y;
+        burst(fx, fy, 26, '#fbbf24', 360, 4.6, 1.05);
+        burst(fx, fy, 16, '#22f3e8', 290, 3.8, 0.9);
+        addShockwave(fx, fy, 12, 230, '#fbbf24', 0.9, 6);
+        addShockwave(fx, fy, 8, 150, '#fef08a', 0.65, 3.5);
+        if (player) {
+          addShockwave(player.x, player.y, 10, 140, '#22f3e8', 0.85, 4);
+        }
+        sfxVictoryDrop();
+
+        if (victorySlashOverlayEl) {
+          victorySlashOverlayEl.classList.remove('hidden');
+          victorySlashOverlayEl.classList.add('flex');
+          if (victorySlashInnerEl) {
+            victorySlashInnerEl.classList.remove('victory-slash-active');
+            void victorySlashInnerEl.offsetWidth;
+            victorySlashInnerEl.classList.add('victory-slash-active');
+          }
+        }
+      }
+
+      function animateMatchCounters(targetScore, targetShards) {
+        if (countUpRafId) { cancelAnimationFrame(countUpRafId); countUpRafId = 0; }
+        const start = performance.now();
+        const dur = 860;
+        const step = (now) => {
+          const t = clamp((now - start) / dur, 0, 1);
+          const ease = 1 - Math.pow(1 - t, 3);
+          finalScoreEl.textContent = Math.round(targetScore * ease).toLocaleString();
+          endShardsEarnedEl.textContent = `+${Math.round(targetShards * ease)}`;
+          if (t < 1 && mode === 'gameover') {
+            countUpRafId = requestAnimationFrame(step);
+          } else {
+            finalScoreEl.textContent = targetScore.toLocaleString();
+            endShardsEarnedEl.textContent = `+${targetShards}`;
+            countUpRafId = 0;
+          }
+        };
+        finalScoreEl.textContent = '0';
+        endShardsEarnedEl.textContent = '+0';
+        countUpRafId = requestAnimationFrame(step);
+      }
+
+      function updateUnlockProgressUI() {
+        if (!endUnlockRowEl) return;
+        const locked = SHIP_SKINS.filter(s => !unlockedSkins.has(s.id)).sort((a, b) => a.cost - b.cost);
+        endUnlockRowEl.classList.remove('hidden');
+        if (locked.length > 0) {
+          const next = locked[0];
+          const pct = Math.min(100, Math.round((riftShards / next.cost) * 100));
+          const ready = riftShards >= next.cost;
+          endUnlockLabelEl.textContent = ready ? `Unlock Ready: ${next.name}` : `Next Ship: ${next.name}`;
+          endUnlockLabelEl.style.color = ready ? '#34d399' : '#e0f2fe';
+          endUnlockFillEl.style.width = `${pct}%`;
+          endUnlockFillEl.style.background = ready
+            ? 'linear-gradient(90deg, #34d399, #fde047)'
+            : 'linear-gradient(90deg, #22f3e8, #fbbf24)';
+          endUnlockMetaEl.textContent = ready ? 'OPEN HANGAR' : `${riftShards}/${next.cost} ◈`;
+          endUnlockMetaEl.style.color = ready ? '#34d399' : '#fde68a';
+          endUnlockRowEl.style.borderColor = ready ? 'rgba(52,211,153,0.7)' : 'rgba(52,211,153,0.3)';
+        } else {
+          endUnlockLabelEl.textContent = 'All Hangar Ships Unlocked';
+          endUnlockLabelEl.style.color = '#fde68a';
+          endUnlockFillEl.style.width = '100%';
+          endUnlockFillEl.style.background = 'linear-gradient(90deg, #fbbf24, #22f3e8)';
+          endUnlockMetaEl.textContent = `${totalWins} WINS`;
+          endUnlockMetaEl.style.color = '#67e8f9';
+          endUnlockRowEl.style.borderColor = 'rgba(251,191,36,0.45)';
+        }
+      }
+
+      function generateVictoryCardBlob(snap) {
+        return new Promise((resolve) => {
+          try {
+            const c = document.createElement('canvas');
+            c.width = 1200; c.height = 630;
+            const g = c.getContext('2d');
+            // Obsidian-gold radial backdrop
+            const bg = g.createRadialGradient(600, 180, 40, 600, 315, 760);
+            bg.addColorStop(0, '#2a1d08');
+            bg.addColorStop(0.42, '#0c1526');
+            bg.addColorStop(1, '#040810');
+            g.fillStyle = bg;
+            g.fillRect(0, 0, 1200, 630);
+
+            // Rotating sunburst rays
+            g.save();
+            g.translate(600, 210);
+            for (let i = 0; i < 16; i++) {
+              g.rotate(Math.PI / 8);
+              g.beginPath();
+              g.moveTo(0, 0);
+              g.arc(0, 0, 760, -0.09, 0.09);
+              g.closePath();
+              g.fillStyle = 'rgba(251,191,36,0.06)';
+              g.fill();
+            }
+            g.restore();
+
+            // Subtle hex floor motif
+            g.strokeStyle = 'rgba(148,197,255,0.05)';
+            g.lineWidth = 1;
+            const hr = 36, hw = hr * 1.732;
+            for (let row = 0; row < 12; row++) {
+              for (let col = 0; col < 22; col++) {
+                const cx = col * hw + (row % 2 ? hw * 0.5 : 0);
+                const cy = row * hr * 1.5;
+                g.beginPath();
+                for (let k = 0; k < 6; k++) {
+                  const a = Math.PI / 3 * k - Math.PI / 6;
+                  const px = cx + Math.cos(a) * hr, py = cy + Math.sin(a) * hr;
+                  if (k === 0) g.moveTo(px, py); else g.lineTo(px, py);
+                }
+                g.closePath();
+                g.stroke();
+              }
+            }
+
+            // Chamfered double frame
+            const drawChamfer = (x, y, w, h, ch) => {
+              g.beginPath();
+              g.moveTo(x + ch, y); g.lineTo(x + w - ch, y); g.lineTo(x + w, y + ch);
+              g.lineTo(x + w, y + h - ch); g.lineTo(x + w - ch, y + h); g.lineTo(x + ch, y + h);
+              g.lineTo(x, y + h - ch); g.lineTo(x, y + ch); g.closePath();
+            };
+            drawChamfer(32, 28, 1136, 574, 26);
+            g.strokeStyle = 'rgba(251,191,36,0.72)';
+            g.lineWidth = 2.5;
+            g.stroke();
+            drawChamfer(44, 40, 1112, 550, 20);
+            g.strokeStyle = 'rgba(34,243,232,0.28)';
+            g.lineWidth = 1;
+            g.stroke();
+
+            // Header brand
+            g.textAlign = 'center';
+            g.font = '800 18px ui-sans-serif, system-ui, sans-serif';
+            g.fillStyle = '#67e8f9';
+            g.fillText('LIVING RIFTS  ·  ORBITAL BATTLE ROYALE', 600, 88);
+
+            // Winged gold crown crest
+            g.save();
+            g.translate(600, 140);
+            g.fillStyle = 'rgba(251,191,36,0.75)';
+            g.beginPath(); g.moveTo(-88, -6); g.lineTo(-42, -22); g.lineTo(-30, 8); g.lineTo(-70, 14); g.closePath(); g.fill();
+            g.beginPath(); g.moveTo(88, -6); g.lineTo(42, -22); g.lineTo(30, 8); g.lineTo(70, 14); g.closePath(); g.fill();
+            const cg = g.createLinearGradient(0, -40, 0, 18);
+            cg.addColorStop(0, '#fef08a'); cg.addColorStop(0.6, '#f59e0b'); cg.addColorStop(1, '#b45309');
+            g.fillStyle = cg; g.strokeStyle = '#fff7d6'; g.lineWidth = 2.5;
+            g.beginPath(); g.moveTo(-38, 16); g.lineTo(-48, -24); g.lineTo(-20, -6); g.lineTo(0, -38); g.lineTo(20, -6); g.lineTo(48, -24); g.lineTo(38, 16); g.closePath(); g.fill(); g.stroke();
+            g.fillStyle = '#fbbf24'; g.fillRect(-38, 22, 76, 8);
+            g.fillStyle = '#22f3e8';
+            g.beginPath(); g.moveTo(0, -18); g.lineTo(9, -2); g.lineTo(0, 8); g.lineTo(-9, -2); g.closePath(); g.fill();
+            g.restore();
+
+            // Ribbon + Title
+            g.fillStyle = 'rgba(251,191,36,0.22)';
+            g.fillRect(430, 188, 340, 32);
+            g.fillStyle = '#fbbf24';
+            g.fillRect(430, 188, 340, 2);
+            g.fillRect(430, 218, 340, 2);
+            g.font = '900 18px ui-sans-serif, system-ui, sans-serif';
+            g.fillStyle = '#fde68a';
+            g.fillText('VICTORY ROYALE', 600, 210);
+
+            g.font = '900 72px ui-sans-serif, system-ui, sans-serif';
+            g.fillStyle = '#fef3c7';
+            g.fillText('ARENA CHAMPION', 600, 290);
+
+            // Callsign + Ship + Streak line
+            const streakStr = snap.streak >= 2 ? `  ·  ${snap.streak}-WIN STREAK` : `  ·  WIN #${snap.wins}`;
+            g.font = '800 22px ui-sans-serif, system-ui, sans-serif';
+            g.fillStyle = '#fbbf24';
+            g.fillText(`${snap.name.toUpperCase()}  ·  ${snap.skinName}${streakStr}`, 600, 332);
+
+            // Grade stamp on top-right inside frame
+            drawChamfer(1015, 76, 110, 110, 18);
+            g.fillStyle = 'rgba(251,191,36,0.22)'; g.fill();
+            g.strokeStyle = '#fbbf24'; g.lineWidth = 3; g.stroke();
+            g.font = '900 48px ui-sans-serif, system-ui, sans-serif';
+            g.fillStyle = '#fef08a';
+            g.fillText(snap.grade, 1070, 146);
+            g.font = '800 12px ui-sans-serif, system-ui, sans-serif';
+            g.fillStyle = 'rgba(254,240,138,0.75)';
+            g.fillText('GRADE', 1070, 168);
+
+            // 4 crisp stat cards
+            const statDefs = [
+              { label: 'MATCH SCORE', val: snap.score.toLocaleString(), col: '#ffffff', bd: 'rgba(34,243,232,0.55)' },
+              { label: 'KOs / RIFTS', val: `${snap.kills} / ${snap.rifts}`, col: '#34d399', bd: 'rgba(52,211,153,0.45)' },
+              { label: 'TIME', val: snap.timeStr, col: '#fde68a', bd: 'rgba(251,191,36,0.45)' },
+              { label: 'RANK', val: '#1', col: '#fbbf24', bd: 'rgba(251,191,36,0.65)' }
+            ];
+            const cw = 248, gap = 22, startX = 600 - (cw * 4 + gap * 3) / 2;
+            statDefs.forEach((st, i) => {
+              const x = startX + i * (cw + gap), y = 368;
+              drawChamfer(x, y, cw, 102, 12);
+              g.fillStyle = 'rgba(6,13,25,0.92)'; g.fill();
+              g.strokeStyle = st.bd; g.lineWidth = 1.8; g.stroke();
+              g.font = '800 14px ui-sans-serif, system-ui, sans-serif';
+              g.fillStyle = 'rgba(186,230,253,0.72)';
+              g.fillText(st.label, x + cw / 2, y + 32);
+              g.font = '900 40px ui-sans-serif, system-ui, sans-serif';
+              g.fillStyle = st.col;
+              g.fillText(st.val, x + cw / 2, y + 80);
+            });
+
+            // Medal ribbons
+            if (snap.medals && snap.medals.length > 0) {
+              const mw = 210, mg = 16, mStart = 600 - (snap.medals.length * mw + (snap.medals.length - 1) * mg) / 2;
+              snap.medals.forEach((m, i) => {
+                const mx = mStart + i * (mw + mg), my = 496;
+                g.beginPath();
+                g.moveTo(mx + 10, my); g.lineTo(mx + mw, my); g.lineTo(mx + mw - 10, my + 32); g.lineTo(mx, my + 32); g.closePath();
+                g.fillStyle = `${m.c}26`; g.fill();
+                g.fillStyle = m.c; g.fillRect(mx + 6, my, 4, 32);
+                g.font = '800 14px ui-sans-serif, system-ui, sans-serif';
+                g.fillStyle = m.c;
+                g.fillText(m.t.toUpperCase(), mx + mw / 2, my + 21);
+              });
+            }
+
+            // Footer CTA URL
+            g.font = '800 20px ui-sans-serif, system-ui, sans-serif';
+            g.fillStyle = '#22f3e8';
+            g.fillText('THINK YOU CAN TAKE THE CROWN?   tibtrevino-coder.github.io/living-rifts', 600, 568);
+
+            c.toBlob((blob) => resolve(blob), 'image/png');
+          } catch {
+            resolve(null);
+          }
+        });
+      }
+
+      async function shareVictory() {
+        const snap = lastVictorySnapshot || {
+          name: (player && player.name) || 'Pilot',
+          skinName: SHIP_SKINS[selectedSkinIdx].name,
+          score: player ? player.score : 0,
+          kills: player ? player.kills : 0,
+          rifts: player ? player.riftsCreated : 0,
+          timeStr: fmtTime(matchTime),
+          grade: endGradeEl.textContent || 'S',
+          streak: winStreak,
+          wins: totalWins,
+          medals: []
+        };
+        const liveUrl = (location.origin && location.origin !== 'null' && /^https?:/.test(location.origin) && !location.hostname.includes('127.0.0.1') && location.hostname !== 'localhost')
+          ? `${location.origin}${location.pathname}`
+          : 'https://tibtrevino-coder.github.io/living-rifts/';
+        const streakTxt = snap.streak >= 2 ? ` | ${snap.streak}-Win Streak` : '';
+        const text = `ARENA CHAMPION in Living Rifts! Score ${snap.score.toLocaleString()} | ${snap.kills} KOs | Grade ${snap.grade}${streakTxt} — Think you can beat it?`;
+        const flashBtn = (msg) => {
+          if (!shareWinLabelEl) return;
+          shareWinLabelEl.textContent = msg;
+          setTimeout(() => { if (shareWinLabelEl) shareWinLabelEl.textContent = 'Share Win'; }, 2400);
+        };
+
+        const blob = await generateVictoryCardBlob(snap);
+        if (blob && typeof File === 'function') {
+          try {
+            const file = new File([blob], 'living-rifts-victory.png', { type: 'image/png' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              await navigator.share({ files: [file], title: 'Living Rifts — Victory Royale', text: `${text} ${liveUrl}` });
+              flashBtn('Shared!');
+              return;
+            }
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: 'Living Rifts — Victory Royale', text, url: liveUrl });
+            flashBtn('Shared!');
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+        // Desktop / fallback: save crisp PNG card + copy caption & link
+        let saved = false;
+        if (blob) {
+          try {
+            const a = document.createElement('a');
+            const objUrl = URL.createObjectURL(blob);
+            a.href = objUrl;
+            a.download = 'living-rifts-victory.png';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(objUrl), 1500);
+            saved = true;
+          } catch {}
+        }
+        let copied = false;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try { await navigator.clipboard.writeText(`${text} ${liveUrl}`); copied = true; } catch {}
+        }
+        flashBtn(saved && copied ? 'Saved & Copied' : saved ? 'Card Saved' : copied ? 'Link Copied' : 'Ready');
+      }
+
       function finishMatch(won, reasonText) {
+        victorySeqActive = false;
+        victorySeqTime = 0;
+        victorySlowMoScale = 1.0;
+        if (victorySlashOverlayEl) { victorySlashOverlayEl.classList.add('hidden'); victorySlashOverlayEl.classList.remove('flex'); }
+        if (hudEl) hudEl.style.opacity = '';
         victoryMode = won;
         mode = 'gameover';
         resetInputState();
         introPill.classList.add('hidden');
         zoneFlash.style.opacity = '0';
+
+        // Update win streak & total wins
+        if (won) {
+          winStreak += 1;
+          totalWins += 1;
+          if (winStreak > bestStreak) bestStreak = winStreak;
+        } else {
+          winStreak = 0;
+        }
+        storageSet('living_rifts_streak', winStreak);
+        storageSet('living_rifts_best_streak', bestStreak);
+        storageSet('living_rifts_wins', totalWins);
+
+        // Smooth fade-out veil dissolve into the Victory Podium
+        if (won && victoryFadeEl && victoryFadeAlpha > 0.05) {
+          podiumRevealFade = victoryFadeAlpha;
+        } else {
+          podiumRevealFade = 0;
+          if (victoryFadeEl) victoryFadeEl.style.opacity = '0';
+        }
+        victoryFadeAlpha = 0;
 
         // Theatrical Victory Royale vs Elimination presentation
         if (victoryRaysEl) victoryRaysEl.classList.toggle('hidden', !won);
@@ -2012,7 +2487,10 @@
         if (endCardShellEl) {
           endCardShellEl.className = 'tac-shell p-5 sm:p-6 max-w-md w-full text-center relative z-10 slam-in' + (won ? ' tac-shell-victory' : '');
         }
-        if (endCrestWrapEl) endCrestWrapEl.innerHTML = won ? CHAMPION_CREST_SVG : ELIM_CREST_SVG;
+        if (endCrestWrapEl) {
+          endCrestWrapEl.innerHTML = won ? CHAMPION_CREST_SVG : ELIM_CREST_SVG;
+          endCrestWrapEl.classList.toggle('crown-live', won);
+        }
 
         if (won) {
           const timeBonus = Math.max(250, Math.round(matchTime * 10));
@@ -2022,6 +2500,10 @@
           screenFlashAlpha = 0.62;
           sfxVictory();
           victoryFxTimer = 0.12;
+          // Immediate dual-ring celebratory burst on podium reveal
+          burst(camX - 180, camY - 80, 22, '#fbbf24', 320, 4.4, 0.85);
+          burst(camX + 180, camY - 80, 22, '#22f3e8', 320, 4.4, 0.85);
+          addShockwave(camX, camY, 12, 240, '#fbbf24', 0.65, 5);
         } else {
           screenFlashColor = '#ff4f6d';
           screenFlashAlpha = 0.35;
@@ -2045,8 +2527,36 @@
         endGradeEl.textContent = grade;
         endGradeEl.style.borderColor = won ? '#fbbf24' : (grade === 'S' || grade === 'A' ? '#22f3e8' : 'rgba(148,163,184,0.55)');
         endGradeEl.style.color = won ? '#fde68a' : (grade === 'S' || grade === 'A' ? '#67e8f9' : '#e2e8f0');
+        endGradeEl.classList.remove('grade-slam');
+        if (gradeSlamTimer) clearTimeout(gradeSlamTimer);
+        if (won) {
+          gradeSlamTimer = setTimeout(() => {
+            if (mode !== 'gameover') return;
+            endGradeEl.classList.remove('grade-slam');
+            void endGradeEl.offsetWidth;
+            endGradeEl.classList.add('grade-slam');
+            sfxGradeSlam();
+          }, 520);
+        }
         deathReasonEl.textContent = won ? 'Last pilot standing · +1,000 Champion bonus' : reasonText;
-        finalScoreEl.textContent = player.score.toLocaleString();
+
+        // Win Streak strip ("wanting it again" hook!)
+        if (endStreakRowEl) {
+          if (won) {
+            const newBest = winStreak === bestStreak && winStreak >= 2;
+            endStreakRowEl.classList.remove('hidden');
+            endStreakRowEl.classList.add('inline-flex');
+            endStreakRowEl.innerHTML = `${STREAK_FLAME_SVG}<span>${winStreak}-WIN STREAK</span><span style="opacity:0.45;">·</span><span>BEST: ${bestStreak}</span><span style="opacity:0.45;">·</span><span>WINS: ${totalWins}</span>${newBest ? '<span style="color:#34d399;margin-left:3px;">NEW BEST</span>' : ''}`;
+          } else if (bestStreak > 0) {
+            endStreakRowEl.classList.remove('hidden');
+            endStreakRowEl.classList.add('inline-flex');
+            endStreakRowEl.innerHTML = `<span style="color:rgba(226,232,240,0.72);">BEST STREAK: ${bestStreak} · TOTAL WINS: ${totalWins}</span>`;
+          } else {
+            endStreakRowEl.classList.add('hidden');
+            endStreakRowEl.classList.remove('inline-flex');
+          }
+        }
+
         finalBestEl.textContent = bestScore.toLocaleString();
         finalPhaseEl.textContent = PHASES[phaseIndex].name;
         finalPlaceEl.textContent = `#${place}`;
@@ -2064,8 +2574,9 @@
         if (bossesKilled >= 1) medals.push({ k: 'boss', t: 'Boss Slayer', c: '#ff4f6d' });
         if (player.kills >= 3) medals.push({ k: 'ace', t: 'Ace Hunter', c: '#fb923c' });
         if (medals.length === 0) medals.push({ k: 'pilot', t: 'Rising Pilot', c: '#94a3b8' });
+        const shownMedals = medals.slice(0, 4);
         endMedalsEl.innerHTML = '';
-        medals.slice(0, 4).forEach(m => {
+        shownMedals.forEach(m => {
           const chip = document.createElement('span');
           chip.className = 'medal-ribbon';
           chip.style.color = m.c;
@@ -2100,13 +2611,45 @@
         saveProgression();
         renderShardsUI();
         renderQuestsUI();
-        endShardsEarnedEl.textContent = `+${totalEarned}`;
         endShardsDetailEl.textContent = `(Total: ${riftShards.toLocaleString()} ◈)`;
         if (completedQuestNames.length > 0) {
           endQuestBonusEl.textContent = `★ Quest Complete (+${questBonus} ◈): ${completedQuestNames.join(' · ')}`;
           endQuestBonusEl.classList.remove('hidden');
         } else {
           endQuestBonusEl.classList.add('hidden');
+        }
+
+        // Next ship unlock hook + animated count-ups + Share Win CTA
+        updateUnlockProgressUI();
+        if (won) {
+          animateMatchCounters(player.score, totalEarned);
+          if (replayBtnEl) {
+            replayBtnEl.textContent = winStreak >= 2 ? 'Defend Streak' : 'Run It Back';
+            replayBtnEl.classList.add('win-cta-pulse');
+          }
+          if (shareWinBtn) { shareWinBtn.classList.remove('hidden'); shareWinBtn.classList.add('inline-flex'); }
+          if (shareWinLabelEl) shareWinLabelEl.textContent = 'Share Win';
+          lastVictorySnapshot = {
+            name: player.name || 'Pilot',
+            skinName: SHIP_SKINS[selectedSkinIdx].name,
+            score: player.score,
+            kills: player.kills,
+            rifts: player.riftsCreated,
+            timeStr: fmtTime(matchTime),
+            grade,
+            streak: winStreak,
+            wins: totalWins,
+            medals: shownMedals
+          };
+        } else {
+          finalScoreEl.textContent = player.score.toLocaleString();
+          endShardsEarnedEl.textContent = `+${totalEarned}`;
+          if (replayBtnEl) {
+            replayBtnEl.textContent = 'Deploy Again';
+            replayBtnEl.classList.remove('win-cta-pulse');
+          }
+          if (shareWinBtn) { shareWinBtn.classList.add('hidden'); shareWinBtn.classList.remove('inline-flex'); }
+          lastVictorySnapshot = null;
         }
 
         startBestScoreEl.textContent = bestScore.toLocaleString();
@@ -2117,7 +2660,7 @@
       }
 
       function damageRunner(victim, attacker, reason = 'Trail Snipped', snapTrail = true) {
-        if (!victim.alive || victim.invuln > 0) return;
+        if (!victim.alive || victim.invuln > 0 || victorySeqActive) return;
         if (victim.overshield > 0) {
           victim.overshield -= 1; victim.invuln = 1.35;
           burst(victim.x, victim.y, 16, '#34d399', 240, 3.5, 0.42);
@@ -2192,7 +2735,7 @@
             const champ = remaining[0];
             if (champ.isPlayer) {
               if (netRole === 'host') broadcastMatchEndToSurvivors(champ.id);
-              finishMatch(true, 'Victory!');
+              triggerVictorySequence('Victory!', { x: victim.x, y: victim.y });
             } else if (champ.isRemote && netRole === 'host' && champ.peerId) {
               const g = netGuests.get(champ.peerId);
               if (g && g.conn && g.conn.open) {
@@ -2440,15 +2983,40 @@
       // Simulation Loop
       // ============================================================
       function update(dt) {
-        worldTime += dt;
-        if (netRole === 'guest' && mode === 'playing') {
-          updateGuestClient(dt);
+        const rawDt = dt;
+        worldTime += rawDt;
+
+        // Smooth dissolve of fade-out veil once Victory Podium opens
+        if (podiumRevealFade > 0.005) {
+          podiumRevealFade = Math.max(0, podiumRevealFade - rawDt * 2.1);
+          if (victoryFadeEl) victoryFadeEl.style.opacity = podiumRevealFade.toFixed(3);
+        }
+
+        // Cinematic Slow-Mo Victory Finale (time dilation + camera zoom + fade-out!)
+        if (victorySeqActive && mode === 'playing') {
+          victorySeqTime += rawDt;
+          victorySlowMoScale = victorySeqTime < 0.22
+            ? lerp(1.0, 0.14, victorySeqTime / 0.22)
+            : lerp(0.14, 0.22, clamp((victorySeqTime - 0.22) / 1.8, 0, 1));
+          if (victorySeqTime >= 1.8) {
+            victoryFadeAlpha = clamp((victorySeqTime - 1.8) / 0.85, 0, 0.96);
+            if (victoryFadeEl) victoryFadeEl.style.opacity = victoryFadeAlpha.toFixed(3);
+          }
+          if (victorySeqTime >= 2.65) {
+            finishMatch(true, victorySeqReason);
+            return;
+          }
+          dt = rawDt * victorySlowMoScale;
+        }
+
+        if (netRole === 'guest' && mode === 'playing' && !victorySeqActive) {
+          updateGuestClient(rawDt);
           return;
         }
 
         // Victory fireworks!
         if (victoryMode && mode === 'gameover') {
-          victoryFxTimer -= dt;
+          victoryFxTimer -= rawDt;
           if (victoryFxTimer <= 0) {
             victoryFxTimer = 0.45;
             const fx = camX + (Math.random() - 0.5) * 600, fy = camY + (Math.random() - 0.5) * 380;
@@ -2459,14 +3027,14 @@
         }
 
         if (bannerTimer > 0) {
-          bannerTimer -= dt;
+          bannerTimer -= rawDt;
           if (bannerTimer <= 0) { centerBannerEl.classList.remove('opacity-100', 'scale-100'); centerBannerEl.classList.add('opacity-0', 'scale-95'); }
         }
         if (hitIndicator) { hitIndicator.timer -= dt; if (hitIndicator.timer <= 0) hitIndicator = null; }
-        if (hitstop > 0) { hitstop -= dt; return; }
+        if (hitstop > 0) { hitstop -= rawDt; return; }
 
         // Match Phases & Shrinking Containment Ring!
-        if (mode === 'playing') {
+        if (mode === 'playing' && !victorySeqActive) {
           matchTime += dt;
           let newPhase = 0;
           for (let i = PHASES.length - 1; i >= 0; i--) { if (matchTime >= PHASES[i].start) { newPhase = i; break; } }
@@ -2500,7 +3068,7 @@
           // Check Victory immediately if respawns locked and player is last alive
           if (respawnsLocked && player && player.alive) {
             const aliveR = runners.filter(r => r.alive);
-            if (aliveR.length === 1 && aliveR[0].isPlayer) { finishMatch(true, 'Victory!'); return; }
+            if (aliveR.length === 1 && aliveR[0].isPlayer) { triggerVictorySequence('Victory!'); return; }
           }
         }
 
@@ -2978,23 +3546,30 @@
           if (f.life <= 0) floatTexts.splice(i, 1);
         }
 
-        // Camera follow (zooms in slightly during final Thunderdome!)
-        shakeMag *= Math.pow(0.03, dt);
-        if (player && player.alive && mode === 'playing') {
+        // Camera follow (cinematic zoom push-in during Victory slow-mo!)
+        shakeMag *= Math.pow(0.03, rawDt);
+        if (victorySeqActive && player) {
+          const focusX = victorySeqTime < 0.5 && victoryFocusPos ? lerp(victoryFocusPos.x, player.x, victorySeqTime / 0.5) : player.x;
+          const focusY = victorySeqTime < 0.5 && victoryFocusPos ? lerp(victoryFocusPos.y, player.y, victorySeqTime / 0.5) : player.y;
+          camX = lerp(camX, focusX, clamp(rawDt * 4.2, 0, 1));
+          camY = lerp(camY, focusY, clamp(rawDt * 4.2, 0, 1));
+          const baseZ = clamp(Math.min(width, height) / 760, 0.72, 1.08);
+          camZoom = lerp(camZoom, baseZ * 1.42, clamp(rawDt * 2.2, 0, 1));
+        } else if (player && player.alive && mode === 'playing') {
           camX = lerp(camX, player.x + Math.cos(player.angle) * (player.dashing ? 68 : 36), clamp(dt * 6.5, 0, 1));
           camY = lerp(camY, player.y + Math.sin(player.angle) * (player.dashing ? 68 : 36), clamp(dt * 6.5, 0, 1));
           const baseZ = clamp(Math.min(width, height) / 760, 0.72, 1.08);
           camZoom = lerp(camZoom, baseZ * userZoom * (player.dashing ? 0.93 : 1), clamp(dt * 4.8, 0, 1));
         } else {
-          camX = lerp(camX, Math.cos(worldTime * 0.16) * 210, dt);
-          camY = lerp(camY, Math.sin(worldTime * 0.14) * 180, dt);
-          camZoom = lerp(camZoom, clamp(Math.min(width, height) / 1040, 0.56, 0.88), dt * 1.4);
+          camX = lerp(camX, Math.cos(worldTime * 0.16) * 210, rawDt);
+          camY = lerp(camY, Math.sin(worldTime * 0.14) * 180, rawDt);
+          camZoom = lerp(camZoom, clamp(Math.min(width, height) / 1040, 0.56, 0.88), rawDt * 1.4);
         }
 
-        hudAccum += dt;
-        if (mode === 'playing' && hudAccum >= 0.125) { hudAccum = 0; updateHUD(false); }
-        if (netRole === 'host' && mode === 'playing') {
-          netSnapTimer -= dt;
+        hudAccum += rawDt;
+        if (mode === 'playing' && !victorySeqActive && hudAccum >= 0.125) { hudAccum = 0; updateHUD(false); }
+        if (netRole === 'host' && mode === 'playing' && !victorySeqActive) {
+          netSnapTimer -= rawDt;
           if (netSnapTimer <= 0) { netSnapTimer = 0.05; broadcastSnapshot(); }
         }
       }
@@ -3212,8 +3787,18 @@
           screenFlashAlpha = Math.max(0, screenFlashAlpha - 0.024);
         }
 
+        // Golden radial vignette aura during slow-mo victory finale
+        if (victorySeqActive && mode === 'playing') {
+          const vg = ctx.createRadialGradient(width * 0.5, height * 0.5, Math.min(width, height) * 0.22, width * 0.5, height * 0.5, Math.max(width, height) * 0.68);
+          vg.addColorStop(0, 'rgba(251,191,36,0)');
+          vg.addColorStop(0.7, 'rgba(251,191,36,0.16)');
+          vg.addColorStop(1, 'rgba(12,8,2,0.72)');
+          ctx.fillStyle = vg;
+          ctx.fillRect(0, 0, width, height);
+        }
+
         // Screen-space overlays
-        if (mode === 'playing' && player && player.alive) {
+        if (mode === 'playing' && !victorySeqActive && player && player.alive) {
           if (player.buffs.timewarp > 0) {
             const tw = ctx.createRadialGradient(width * 0.5, height * 0.5, Math.min(width, height) * 0.25, width * 0.5, height * 0.5, Math.max(width, height) * 0.65);
             tw.addColorStop(0, 'rgba(103,232,249,0)'); tw.addColorStop(1, 'rgba(56,189,248,0.18)');
@@ -4141,6 +4726,7 @@
         banner('IGNITION PHASE', isTouchDevice ? '2×Tap + Hold: Dash & Steer • Loop cores!' : 'Loop cores • Dash: Bash/Cut • Click/F: Fire', 2.4);
       }
       function togglePause() {
+        if (victorySeqActive) return;
         if (mode === 'playing') { mode = 'paused'; resetInputState(); pauseOverlay.classList.remove('hidden'); pauseOverlay.classList.add('flex'); }
         else if (mode === 'paused') { mode = 'playing'; lastFrame = performance.now(); pauseOverlay.classList.add('hidden'); pauseOverlay.classList.remove('flex'); }
       }
@@ -4169,6 +4755,9 @@
       window.addEventListener('keydown', (e) => {
         if (document.activeElement === playerNameInput) { if (e.code === 'Enter') startGame(); return; }
         if (document.activeElement === joinCodeInput) { if (e.code === 'Enter') joinRoom(joinCodeInput.value); return; }
+        if (victorySeqActive && (e.code === 'Space' || e.code === 'Enter') && victorySeqTime >= 0.65) {
+          e.preventDefault(); finishMatch(true, victorySeqReason); return;
+        }
         if (e.code === 'Tab' && mode === 'playing') { e.preventDefault(); toggleMap(); return; }
         if (mapOpen && (e.code === 'Escape' || e.code === 'Tab')) { e.preventDefault(); closeMap(); return; }
         if (mode === 'help') {
@@ -4389,6 +4978,13 @@
       document.getElementById('resumeBtn').addEventListener('click', togglePause);
       document.getElementById('quitBtn').addEventListener('click', returnToTitle);
       document.getElementById('menuBtn').addEventListener('click', returnToTitle);
+      if (shareWinBtn) shareWinBtn.addEventListener('click', () => { shareVictory(); });
+      if (endUnlockRowEl) endUnlockRowEl.addEventListener('click', returnToTitle);
+      canvas.addEventListener('pointerdown', () => {
+        if (victorySeqActive && victorySeqTime >= 0.65) {
+          finishMatch(true, victorySeqReason);
+        }
+      });
       steerModeBtn.addEventListener('click', (e) => { e.stopPropagation(); cycleSteerMode(); });
       startSteerBtn.addEventListener('click', (e) => { e.stopPropagation(); cycleSteerMode(); });
       pauseBtn.addEventListener('click', togglePause);
@@ -4588,7 +5184,10 @@
             } else if (msg.t === 'snap') {
               applySnapshot(msg);
             } else if (msg.t === 'over') {
-              if (mode === 'playing') finishMatch(!!msg.won, msg.reason || 'Match Over');
+              if (mode === 'playing') {
+                if (msg.won) triggerVictorySequence(msg.reason || 'Victory Royale!');
+                else finishMatch(false, msg.reason || 'Match Over');
+              }
             }
           });
           conn.on('close', () => {
