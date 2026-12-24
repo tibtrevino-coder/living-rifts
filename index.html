@@ -64,12 +64,12 @@
     @media (max-height: 500px) {
       #startOverlay { overflow-y: auto; justify-content: flex-start; gap: 0.25rem; }
       #startHeroBlock { padding-top: 0.1rem !important; padding-bottom: 0.1rem !important; margin-top: auto !important; margin-bottom: auto !important; }
-      #startHangarWrap { margin-bottom: 0.2rem !important; }
-      #hangarCanvas { width: 128px !important; height: 64px !important; }
-      #startTitle { font-size: 2.0rem !important; line-height: 1 !important; margin-bottom: 0.15rem !important; }
-      #startTagline { font-size: 0.62rem !important; margin-bottom: 0.35rem !important; }
-      #difficultyBar { margin-bottom: 0.35rem !important; }
-      #playerNameInput, #playBtn, #friendsBtn { padding-top: 0.52rem !important; padding-bottom: 0.52rem !important; }
+      #startHangarWrap { margin-bottom: 0.12rem !important; }
+      #hangarCanvas { width: 112px !important; height: 54px !important; }
+      #startTitle { font-size: 1.85rem !important; line-height: 1 !important; margin-bottom: 0.1rem !important; }
+      #startTagline { font-size: 0.6rem !important; margin-bottom: 0.25rem !important; }
+      #difficultyBar { margin-bottom: 0.25rem !important; }
+      #playerNameInput, #playBtn, #friendsBtn { padding-top: 0.45rem !important; padding-bottom: 0.45rem !important; }
       #startFooter { display: none !important; }
       #introPill { bottom: auto !important; top: 90px !important; }
       #introPill > div { padding: 3px 10px !important; font-size: 9.5px !important; gap: 8px !important; }
@@ -501,10 +501,13 @@
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="startHofBtn" type="button" class="hud-pill rounded-full px-2.5 sm:px-3 py-1.5 text-xs font-bold text-amber-300 border-amber-300/45 hover:text-white cursor-pointer">
+          ★ Trophies
+        </button>
         <button id="startQuestsBtn" type="button" class="hud-pill rounded-full px-2.5 sm:px-3 py-1.5 text-xs font-bold text-emerald-300 border-emerald-300/40 hover:text-white cursor-pointer">
           ★ Quests
         </button>
-        <button id="startHelpBtn" type="button" class="hud-pill rounded-full px-2.5 sm:px-3 py-1.5 text-xs font-bold text-amber-300 border-amber-300/40 hover:text-white cursor-pointer">
+        <button id="startHelpBtn" type="button" class="hud-pill rounded-full px-2.5 sm:px-3 py-1.5 text-xs font-bold text-cyan-200 border-cyan-300/35 hover:text-white cursor-pointer">
           ? Guide
         </button>
         <button id="startSteerBtn" type="button" class="hud-pill rounded-full px-2.5 sm:px-3 py-1.5 text-xs font-bold text-cyan-200 hover:text-white cursor-pointer">
@@ -516,8 +519,8 @@
       </div>
     </div>
 
-    <!-- Collapsible Daily Quests Drawer -->
-    <div id="questsPanel" class="hidden fixed right-3 top-14 sm:right-6 sm:top-16 z-40 hud-plate rounded-2xl p-3.5 w-72 sm:w-80 border-emerald-300/40">
+    <!-- Collapsible Daily + Weekly Quests Drawer -->
+    <div id="questsPanel" class="hidden fixed right-3 top-14 sm:right-6 sm:top-16 z-40 hud-plate rounded-2xl p-3.5 w-72 sm:w-80 border-emerald-300/40 max-h-[78vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-2">
         <div>
           <div class="text-[10px] font-black uppercase tracking-[0.18em] text-emerald-300">Daily Quests</div>
@@ -526,6 +529,27 @@
         <button id="closeQuestsBtn" type="button" class="text-xs font-black text-cyan-200/70 hover:text-white px-2 py-0.5 cursor-pointer">✕</button>
       </div>
       <div id="questsList" class="flex flex-col gap-2 text-xs"></div>
+      <div class="mt-2.5 pt-2.5 border-t border-amber-300/25">
+        <div class="text-[9.5px] font-black uppercase tracking-[0.2em] text-amber-300 mb-1.5">Weekly Elite Challenge</div>
+        <div id="weeklyChallengeBox" class="text-xs"></div>
+      </div>
+    </div>
+
+    <!-- Hall of Fame & Difficulty Trophies Modal -->
+    <div id="hofOverlay" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto" style="background:rgba(2,7,16,0.86);">
+      <div class="tac-shell tac-shell-victory p-4 sm:p-5 max-w-md w-full my-auto slam-in">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <div class="text-[9.5px] font-black uppercase tracking-[0.28em] text-amber-300">Hall of Fame</div>
+            <h2 class="text-xl sm:text-2xl font-black uppercase tracking-wider text-white leading-tight">Trophies &amp; Top Runs</h2>
+          </div>
+          <button id="closeHofBtn" type="button" aria-label="Close trophies" class="hud-pill w-8 h-8 rounded-full text-sm font-black text-cyan-200 hover:text-white cursor-pointer">✕</button>
+        </div>
+        <div class="text-[9.5px] font-black uppercase tracking-[0.2em] text-cyan-200/75 mb-1.5">Difficulty Trophies</div>
+        <div id="hofTrophiesGrid" class="grid grid-cols-4 gap-1.5 mb-3.5 text-center"></div>
+        <div class="text-[9.5px] font-black uppercase tracking-[0.2em] text-cyan-200/75 mb-1.5">Top 5 Runs</div>
+        <div id="hofList" class="flex flex-col gap-1.5 text-xs"></div>
+      </div>
     </div>
 
     <!-- Center Iconic Brand Mark & Action CTA -->
@@ -537,17 +561,21 @@
           <div class="hud-plate rounded-2xl px-2 py-1 relative overflow-hidden border-cyan-300/35">
             <canvas id="hangarCanvas" width="240" height="130" class="w-44 h-24 sm:w-52 sm:h-28 block"></canvas>
             <div id="skinLockBadge" class="hidden absolute inset-0 bg-slate-950/60 flex items-center justify-center">
-              <span class="px-2.5 py-1 rounded-full bg-slate-900/95 border border-amber-300/55 text-[10px] font-black uppercase tracking-wider text-amber-300">🔒 Locked</span>
+              <span id="skinLockText" class="px-2.5 py-1 rounded-full bg-slate-900/95 border border-amber-300/55 text-[10px] font-black uppercase tracking-wider text-amber-300">Locked</span>
             </div>
           </div>
           <button id="nextSkinBtn" type="button" aria-label="Next ship skin" class="hud-pill w-9 h-9 rounded-full text-lg font-black text-cyan-200 hover:text-white hover:border-cyan-300/70 transition cursor-pointer flex items-center justify-center">›</button>
         </div>
-        <div class="mt-2 flex items-center gap-2">
+        <div class="mt-1.5 flex flex-wrap items-center justify-center gap-1.5">
           <span id="skinNameLabel" class="text-[11px] font-black uppercase tracking-[0.2em] text-cyan-200">INTERCEPTOR</span>
           <span id="skinTagLabel" class="text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded bg-cyan-400/15 text-cyan-300 border border-cyan-300/30">DELTA</span>
+          <span id="skinPerkLabel" class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-900/90 text-emerald-300 border border-emerald-400/30">+5% Fire · +3% Spd</span>
           <button id="unlockSkinBtn" type="button" class="hidden text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-400/20 hover:bg-amber-400/35 text-amber-200 border border-amber-300/55 cursor-pointer transition">Unlock ◈ 150</button>
         </div>
-        <div id="skinDots" class="mt-1.5 flex items-center gap-1.5"></div>
+        <div class="mt-1.5 flex items-center justify-center gap-2.5">
+          <div id="skinDots" class="flex items-center gap-1.5"></div>
+          <button id="trailCycleBtn" type="button" title="Cycle Trail FX" class="px-2 py-0.5 rounded-full border text-[9px] font-black uppercase tracking-wider cursor-pointer transition" style="background:rgba(15,23,42,0.85);border-color:rgba(34,243,232,0.45);color:#67e8f9;">Trail: Classic</button>
+        </div>
       </div>
 
       <h1 id="startTitle" class="hero-title text-5xl sm:text-7xl font-black uppercase leading-none mb-2">
@@ -677,6 +705,36 @@
         <div class="rounded-2xl bg-slate-950/80 border border-cyan-200/20 p-2.5">
           <div class="text-[10px] font-black uppercase tracking-wider text-cyan-200/80 mb-1.5">Pilots in Room</div>
           <div id="mpRoster" class="flex flex-col gap-1.5 text-xs"></div>
+        </div>
+
+        <div id="mpHostSettings" class="hidden rounded-2xl bg-slate-950/85 border border-amber-300/30 p-2.5 space-y-2 text-[10px]">
+          <div class="font-black uppercase tracking-wider text-amber-300">Custom Room Rules</div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <label class="flex flex-col gap-0.5 text-cyan-200/80 font-bold">
+              <span>Difficulty</span>
+              <select id="mpDiffSelect" class="bg-slate-900 border border-cyan-300/35 rounded-lg px-1.5 py-1 text-white font-bold text-[10px]">
+                <option value="recruit">Recruit</option>
+                <option value="pilot" selected>Pilot</option>
+                <option value="ace">Ace</option>
+                <option value="apex">Apex</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-0.5 text-cyan-200/80 font-bold">
+              <span>Storm</span>
+              <select id="mpStormSelect" class="bg-slate-900 border border-cyan-300/35 rounded-lg px-1.5 py-1 text-white font-bold text-[10px]">
+                <option value="1">Normal</option>
+                <option value="1.35">Fast</option>
+                <option value="1.75">Hyper</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-0.5 text-cyan-200/80 font-bold">
+              <span>Arena</span>
+              <select id="mpArenaSelect" class="bg-slate-900 border border-cyan-300/35 rounded-lg px-1.5 py-1 text-white font-bold text-[10px]">
+                <option value="1320">Standard</option>
+                <option value="960">Tight</option>
+              </select>
+            </label>
+          </div>
         </div>
 
         <button id="mpStartBtn" type="button" class="play-cta hidden w-full rounded-2xl py-3 text-sm font-black uppercase tracking-widest cursor-pointer">
@@ -912,12 +970,22 @@
       ];
 
       const SHIP_SKINS = [
-        { id: 'interceptor', name: 'INTERCEPTOR', tag: 'DELTA',    cost: 0,   color: '#22f3e8', soft: 'rgba(34,243,232,0.22)', trim: '#e0ffff', hullDark: '#0b2236', core: '#0ea5e9' },
-        { id: 'solaris',     name: 'SOLARIS',     tag: 'VALKYRIE', cost: 0,   color: '#ffb020', soft: 'rgba(255,176,32,0.22)', trim: '#fff4c2', hullDark: '#2c1908', core: '#f97316' },
-        { id: 'phantom',     name: 'PHANTOM',     tag: 'STEALTH',  cost: 0,   color: '#60a5fa', soft: 'rgba(96,165,250,0.22)', trim: '#dbeafe', hullDark: '#0f172a', core: '#38bdf8' },
-        { id: 'viper',       name: 'VIPER',       tag: 'ASSAULT',  cost: 150, color: '#34f596', soft: 'rgba(52,245,150,0.22)', trim: '#d1fae5', hullDark: '#082419', core: '#10b981' },
-        { id: 'valkyrie',    name: 'NOVA EDGE',   tag: 'RACER',    cost: 300, color: '#ff5277', soft: 'rgba(255,82,119,0.22)', trim: '#ffe4e6', hullDark: '#2b0d17', core: '#fb7185' },
-        { id: 'eclipse',     name: 'ECLIPSE',     tag: 'EXOTIC',   cost: 500, color: '#fde047', soft: 'rgba(253,224,71,0.22)', trim: '#22f3e8', hullDark: '#101420', core: '#22f3e8' }
+        { id: 'interceptor', name: 'INTERCEPTOR', tag: 'DELTA',       cost: 0,    color: '#22f3e8', soft: 'rgba(34,243,232,0.22)', trim: '#e0ffff', hullDark: '#0b2236', core: '#0ea5e9', perkText: '+5% Fire · +3% Spd',   perk: { fireRate: 1.05, speedMult: 1.03 } },
+        { id: 'solaris',     name: 'SOLARIS',     tag: 'VALKYRIE',    cost: 0,    color: '#ffb020', soft: 'rgba(255,176,32,0.22)', trim: '#fff4c2', hullDark: '#2c1908', core: '#f97316', perkText: '+14% Rift Life',        perk: { riftLife: 1.14 } },
+        { id: 'phantom',     name: 'PHANTOM',     tag: 'STEALTH',     cost: 0,    color: '#60a5fa', soft: 'rgba(96,165,250,0.22)', trim: '#dbeafe', hullDark: '#0f172a', core: '#38bdf8', perkText: '-16% Dash Cost',        perk: { dashDrain: 0.84 } },
+        { id: 'viper',       name: 'VIPER',       tag: 'ASSAULT',     cost: 150,  color: '#34f596', soft: 'rgba(52,245,150,0.22)', trim: '#d1fae5', hullDark: '#082419', core: '#10b981', perkText: '+18% Fire Rate',        perk: { fireRate: 1.18 } },
+        { id: 'valkyrie',    name: 'NOVA EDGE',   tag: 'RACER',       cost: 300,  color: '#ff5277', soft: 'rgba(255,82,119,0.22)', trim: '#ffe4e6', hullDark: '#2b0d17', core: '#fb7185', perkText: '+8% Speed',             perk: { speedMult: 1.08 } },
+        { id: 'eclipse',     name: 'ECLIPSE',     tag: 'EXOTIC',      cost: 500,  color: '#fde047', soft: 'rgba(253,224,71,0.22)', trim: '#22f3e8', hullDark: '#101420', core: '#22f3e8', perkText: '+18% Rift Pull',        perk: { riftRadius: 1.18 } },
+        { id: 'void_reaper', name: 'VOID REAPER', tag: 'REAPER',      cost: 850,  color: '#c084fc', soft: 'rgba(192,132,252,0.22)', trim: '#ff4f79', hullDark: '#1c0b2e', core: '#e879f9', perkText: '+14% Dash Boost',       perk: { dashMult: 0.14 } },
+        { id: 'chrono_wing', name: 'CHRONO WING', tag: 'CHRONO',      cost: 1200, color: '#38bdf8', soft: 'rgba(56,189,248,0.22)', trim: '#fde047', hullDark: '#0b1e33', core: '#fde047', perkText: '+16% Magnet & Buffs',   perk: { magnetRadius: 1.16, buffMult: 1.16 } },
+        { id: 'sovereign',   name: 'SOVEREIGN',   tag: 'APEX TROPHY', cost: 0,    unlockType: 'apex_win', color: '#fbbf24', soft: 'rgba(251,191,36,0.24)', trim: '#fff7d6', hullDark: '#281805', core: '#22f3e8', perkText: '+12% Fire · +10% Pull', perk: { fireRate: 1.12, riftRadius: 1.10 } }
+      ];
+      const TRAIL_FX = [
+        { id: 'classic',   name: 'Classic',   cost: 0,   color: '#22f3e8' },
+        { id: 'plasma',    name: 'Plasma',    cost: 120, color: '#38bdf8' },
+        { id: 'lightning', name: 'Lightning', cost: 250, color: '#c6ff42' },
+        { id: 'ember',     name: 'Ember',     cost: 400, color: '#fb923c' },
+        { id: 'prismatic', name: 'Prismatic', cost: 650, color: '#e879f9' }
       ];
       const PLAYER_PALETTE = { main: '#22f3e8', soft: 'rgba(34,243,232,0.22)' };
       const BOT_PALETTES = [
@@ -1239,6 +1307,19 @@
       const mpRoomCodeEl = document.getElementById('mpRoomCode');
       const shareRoomBtn = document.getElementById('shareRoomBtn');
       const mpRosterEl = document.getElementById('mpRoster');
+      const startHofBtn = document.getElementById('startHofBtn');
+      const hofOverlay = document.getElementById('hofOverlay');
+      const closeHofBtn = document.getElementById('closeHofBtn');
+      const hofTrophiesGridEl = document.getElementById('hofTrophiesGrid');
+      const hofListEl = document.getElementById('hofList');
+      const weeklyChallengeBoxEl = document.getElementById('weeklyChallengeBox');
+      const skinLockTextEl = document.getElementById('skinLockText');
+      const skinPerkLabelEl = document.getElementById('skinPerkLabel');
+      const trailCycleBtn = document.getElementById('trailCycleBtn');
+      const mpHostSettingsEl = document.getElementById('mpHostSettings');
+      const mpDiffSelect = document.getElementById('mpDiffSelect');
+      const mpStormSelect = document.getElementById('mpStormSelect');
+      const mpArenaSelect = document.getElementById('mpArenaSelect');
       const mpStartBtn = document.getElementById('mpStartBtn');
       const mpGuestWaitEl = document.getElementById('mpGuestWait');
       const leaveRoomBtn = document.getElementById('leaveRoomBtn');
@@ -1273,6 +1354,62 @@
         selectedSkinIdx = 0;
       }
       lastUnlockedSkinIdx = selectedSkinIdx;
+
+      let unlockedTrails = new Set(['classic']);
+      try {
+        const savedTr = JSON.parse(storageGet('living_rifts_trails_v1', '[]'));
+        if (Array.isArray(savedTr)) savedTr.forEach(id => unlockedTrails.add(id));
+      } catch {}
+      let selectedTrailId = storageGet('living_rifts_trail', 'classic');
+      if (!TRAIL_FX.some(t => t.id === selectedTrailId) || !unlockedTrails.has(selectedTrailId)) selectedTrailId = 'classic';
+
+      let diffWins = { recruit: 0, pilot: 0, ace: 0, apex: 0 };
+      try {
+        const dw = JSON.parse(storageGet('living_rifts_diff_wins_v1', 'null'));
+        if (dw && typeof dw === 'object') diffWins = { recruit: +dw.recruit || 0, pilot: +dw.pilot || 0, ace: +dw.ace || 0, apex: +dw.apex || 0 };
+      } catch {}
+      if (diffWins.apex > 0) unlockedSkins.add('sovereign');
+
+      let hallOfFame = [];
+      try {
+        const hof = JSON.parse(storageGet('living_rifts_hof_v1', '[]'));
+        if (Array.isArray(hof)) hallOfFame = hof.slice(0, 5);
+      } catch {}
+
+      let customStormMult = 1;
+      let customArenaMaxR = MAX_ARENA_RADIUS;
+
+      const WEEKLY_POOL = [
+        { id: 'win_ace',   label: 'Win on ACE or APEX',          target: 1, reward: 150, stat: 'winHard' },
+        { id: 'ko_hard',   label: 'Score 4 KOs on ACE/APEX',     target: 4, reward: 130, stat: 'koHard' },
+        { id: 'boss_kill', label: 'Slay 2 Anomaly/Tempest Bosses', target: 2, reward: 140, stat: 'bosses' },
+        { id: 'win_apex',  label: 'Conquer APEX Difficulty',     target: 1, reward: 200, stat: 'winApex' }
+      ];
+      function weekKey() {
+        const d = new Date();
+        const start = new Date(d.getFullYear(), 0, 1);
+        const wk = Math.ceil((((d - start) / 86400000) + start.getDay() + 1) / 7);
+        return `${d.getFullYear()}-W${String(wk).padStart(2, '0')}`;
+      }
+      let weeklyKeyStr = '';
+      let weeklyProg = null;
+      function ensureWeeklyChallenge() {
+        const wk = weekKey();
+        if (weeklyKeyStr === wk && weeklyProg) return;
+        try {
+          const p = JSON.parse(storageGet('living_rifts_weekly_v1', 'null'));
+          if (p && p.week === wk && p.id) {
+            weeklyKeyStr = wk;
+            weeklyProg = p;
+            return;
+          }
+        } catch {}
+        const seed = Number(wk.replace(/\D/g, '')) || 202652;
+        const meta = WEEKLY_POOL[seed % WEEKLY_POOL.length];
+        weeklyKeyStr = wk;
+        weeklyProg = { week: wk, id: meta.id, progress: 0, claimed: false };
+        saveProgression();
+      }
 
       const QUEST_POOL = [
         { id: 'rifts5',  label: 'Forge 5 Rifts',            target: 5,    reward: 35, stat: 'rifts' },
@@ -1313,13 +1450,50 @@
       function saveProgression() {
         storageSet('living_rifts_shards', riftShards);
         storageSet('living_rifts_unlocked', JSON.stringify([...unlockedSkins]));
+        storageSet('living_rifts_trails_v1', JSON.stringify([...unlockedTrails]));
+        storageSet('living_rifts_trail', selectedTrailId);
+        storageSet('living_rifts_diff_wins_v1', JSON.stringify(diffWins));
+        storageSet('living_rifts_hof_v1', JSON.stringify(hallOfFame));
         storageSet('living_rifts_quests_v1', JSON.stringify({ date: questDate, quests: dailyQuests }));
+        if (weeklyProg) storageSet('living_rifts_weekly_v1', JSON.stringify(weeklyProg));
+      }
+      function recordHallOfFameRun(entry) {
+        hallOfFame.push(entry);
+        hallOfFame.sort((a, b) => b.score - a.score);
+        hallOfFame = hallOfFame.slice(0, 5);
+        saveProgression();
+      }
+      function renderHofUI() {
+        if (!hofTrophiesGridEl || !hofListEl) return;
+        hofTrophiesGridEl.innerHTML = '';
+        DIFFICULTIES.forEach(d => {
+          const wins = diffWins[d.id] || 0;
+          const card = document.createElement('div');
+          card.className = 'tac-stat px-1.5 py-2 flex flex-col items-center gap-0.5';
+          card.style.borderColor = wins > 0 ? d.color : 'rgba(148,163,184,0.22)';
+          card.style.opacity = wins > 0 ? '1' : '0.52';
+          card.innerHTML = `<div class="text-[9px] font-black uppercase tracking-wider" style="color:${d.color};">${d.label}</div><div class="text-sm font-black" style="color:${wins > 0 ? '#fde047' : '#64748b'};">${wins > 0 ? '★' : '—'}</div><div class="text-[9px] font-bold text-cyan-100/70 tabular-nums">${wins} ${wins === 1 ? 'win' : 'wins'}</div>`;
+          hofTrophiesGridEl.appendChild(card);
+        });
+        hofListEl.innerHTML = '';
+        if (hallOfFame.length === 0) {
+          hofListEl.innerHTML = '<div class="text-center text-cyan-100/55 py-4 text-[11px]">Play a match to log your Top 5 runs!</div>';
+          return;
+        }
+        hallOfFame.forEach((run, i) => {
+          const row = document.createElement('div');
+          row.className = 'tac-stat px-3 py-2 flex items-center justify-between gap-2';
+          row.style.borderColor = i === 0 ? 'rgba(251,191,36,0.55)' : 'rgba(148,197,255,0.2)';
+          row.innerHTML = `<div class="flex items-center gap-2 min-w-0"><span class="text-[11px] font-black tabular-nums" style="color:${i === 0 ? '#fde047' : '#94a3b8'};">#${i + 1}</span><span class="font-bold text-white truncate">${run.name}</span><span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded" style="color:${run.diffColor || '#22f3e8'};background:rgba(15,23,42,0.85);border:1px solid ${run.diffColor || '#22f3e8'}55;">${run.diff}</span></div><div class="flex items-center gap-2.5 shrink-0 tabular-nums"><span class="text-[10px] font-black text-emerald-300">${run.grade}</span><span class="font-black text-amber-300">${Number(run.score).toLocaleString()}</span></div>`;
+          hofListEl.appendChild(row);
+        });
       }
       function renderShardsUI() {
         startShardsEl.textContent = riftShards.toLocaleString();
       }
       function renderQuestsUI() {
         ensureDailyQuests();
+        ensureWeeklyChallenge();
         questsDateLabel.textContent = `Daily • ${questDate}`;
         questsListEl.innerHTML = '';
         let openCount = 0;
@@ -1350,11 +1524,30 @@
           row.appendChild(top); row.appendChild(bar); row.appendChild(sub);
           questsListEl.appendChild(row);
         });
+        if (weeklyChallengeBoxEl && weeklyProg) {
+          const wm = WEEKLY_POOL.find(w => w.id === weeklyProg.id) || WEEKLY_POOL[0];
+          const wp = Math.min(100, Math.round((weeklyProg.progress / wm.target) * 100));
+          if (!weeklyProg.claimed) openCount++;
+          weeklyChallengeBoxEl.innerHTML = `<div class="rounded-xl bg-slate-950/90 border px-2.5 py-2 ${weeklyProg.claimed ? 'border-amber-300/70' : 'border-amber-400/35'}"><div class="flex items-center justify-between gap-2 mb-1"><span class="font-extrabold ${weeklyProg.claimed ? 'text-amber-300 line-through opacity-80' : 'text-amber-100'}">${wm.label}</span><span class="text-[10px] font-black shrink-0 text-amber-300">${weeklyProg.claimed ? '✓ DONE' : `+${wm.reward} ◈`}</span></div><div class="h-1.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full rounded-full bg-amber-400" style="width:${wp}%;"></div></div><div class="text-[9px] text-amber-100/60 mt-1 tabular-nums">${Math.min(weeklyProg.progress, wm.target)} / ${wm.target} · Week ${weeklyKeyStr}</div></div>`;
+        }
         startQuestsBtn.textContent = openCount > 0 ? `★ Quests (${openCount})` : '✓ Quests';
       }
+      function renderTrailUI() {
+        if (!trailCycleBtn) return;
+        const tr = TRAIL_FX.find(t => t.id === selectedTrailId) || TRAIL_FX[0];
+        const nextIdx = (TRAIL_FX.indexOf(tr) + 1) % TRAIL_FX.length;
+        const isUnl = unlockedTrails.has(tr.id);
+        trailCycleBtn.textContent = isUnl ? `Trail: ${tr.name}` : `Unlock ${tr.name} ◈${tr.cost}`;
+        trailCycleBtn.style.borderColor = `${tr.color}99`;
+        trailCycleBtn.style.color = tr.color;
+        trailCycleBtn.title = `Active: ${tr.name} · Tap to cycle to ${TRAIL_FX[nextIdx].name}`;
+      }
       ensureDailyQuests();
+      ensureWeeklyChallenge();
       renderShardsUI();
       renderQuestsUI();
+      renderTrailUI();
+      renderHofUI();
 
       // First-Run Guided Onboarding (15-sec non-blocking micro-checklist)
       let introDone = storageGet('living_rifts_intro_done', '0') === '1';
@@ -1915,9 +2108,11 @@
           : BOT_PALETTES[idx % BOT_PALETTES.length];
         const sp = isPlayer ? { x: 0, y: 0 } : safeSpawn(250);
         const angle = isPlayer ? -Math.PI * 0.25 : Math.atan2(-sp.y, -sp.x) + (Math.random() - 0.5) * 0.8;
+        const pk = (isPlayer && chosenSkin.perk) ? chosenSkin.perk : {};
         return {
           id: nextId++, isPlayer, name,
           skinId: chosenSkin.id,
+          trailId: isPlayer ? (unlockedTrails.has(selectedTrailId) ? selectedTrailId : 'classic') : 'classic',
           trim: isPlayer ? chosenSkin.trim : '#e8f4ff',
           hullDark: isPlayer ? chosenSkin.hullDark : '#0d1828',
           coreColor: isPlayer ? chosenSkin.core : pal.main,
@@ -1928,13 +2123,13 @@
           energy: 100, dashing: false, dashVis: 0, dashBurstTimer: 0,
           fireCd: 0, boltHits: 0,
           shields: isPlayer ? 3 : currentDiff().botShields, maxShields: isPlayer ? 3 : currentDiff().botShields, overshield: 0,
-          invuln: isPlayer ? 3.2 : 1.8, slowTimer: 0, siphonProgress: 0,
+          invuln: isPlayer ? (currentDiff().id === 'apex' ? 3.8 : 3.2) : 1.8, slowTimer: 0, siphonProgress: 0,
           buffs: { magnet: 0, overclock: 0, razor: 0, bomb: 0, echo: 0, timewarp: 0 },
           mods: {
-            riftRadius: 1, riftLife: 1, fireRate: 1, siphon: 0,
-            dashDrain: 1, dashMult: 0, voltAll: false,
-            magnetRadius: 1, blastMult: 1, speedMult: 1, turnMult: 1,
-            buffMult: 1, freeVoidEvery: 0, cannons: 1, pierce: false
+            riftRadius: pk.riftRadius || 1, riftLife: pk.riftLife || 1, fireRate: pk.fireRate || 1, siphon: 0,
+            dashDrain: pk.dashDrain || 1, dashMult: pk.dashMult || 0, voltAll: false,
+            magnetRadius: pk.magnetRadius || 1, blastMult: 1, speedMult: pk.speedMult || 1, turnMult: 1,
+            buffMult: pk.buffMult || 1, freeVoidEvery: 0, cannons: 1, pierce: false
           },
           upgradeCounts: {},
           trail: [{ x: sp.x, y: sp.y }], maxTrail: BASE_TRAIL_LEN,
@@ -1985,7 +2180,7 @@
         zoneWarnChipEl.classList.add('hidden'); zoneFlash.style.opacity = '0';
         lastShieldKey = ''; lastBuildKey = ''; lastBuffKey = ''; lastBoardKey = '';
 
-        currentArenaR = MAX_ARENA_RADIUS;
+        currentArenaR = netRole === 'solo' ? MAX_ARENA_RADIUS : customArenaMaxR;
         matchTime = 0; phaseIndex = 0; respawnsLocked = false; outsideTimer = 0;
         victoryMode = false; victoryFxTimer = 0;
         if (typeof cancelVictoryFX === 'function') cancelVictoryFX();
@@ -2655,15 +2850,57 @@
           }
         });
         const diffCfgEnd = currentDiff();
+        // Difficulty Trophy + APEX SOVEREIGN Trophy Ship unlock!
+        let unlockedSovereign = false;
+        if (won) {
+          diffWins[diffCfgEnd.id] = (diffWins[diffCfgEnd.id] || 0) + 1;
+          if (diffCfgEnd.id === 'apex' && !unlockedSkins.has('sovereign')) {
+            unlockedSkins.add('sovereign');
+            unlockedSovereign = true;
+          }
+        }
+        // Weekly Elite Challenge progress
+        ensureWeeklyChallenge();
+        if (weeklyProg && !weeklyProg.claimed) {
+          const wm = WEEKLY_POOL.find(w => w.id === weeklyProg.id);
+          if (wm) {
+            const isHard = diffCfgEnd.id === 'ace' || diffCfgEnd.id === 'apex';
+            const delta = wm.stat === 'winHard' ? (won && isHard ? 1 : 0)
+              : wm.stat === 'koHard' ? (isHard ? player.kills : 0)
+              : wm.stat === 'bosses' ? bossesKilled
+              : wm.stat === 'winApex' ? (won && diffCfgEnd.id === 'apex' ? 1 : 0) : 0;
+            weeklyProg.progress += delta;
+            if (weeklyProg.progress >= wm.target) {
+              weeklyProg.claimed = true;
+              questBonus += wm.reward;
+              completedQuestNames.push(`WEEKLY: ${wm.label}`);
+            }
+          }
+        }
         const scaledBase = Math.round((baseShards + combatShards) * diffCfgEnd.rewardMult);
         const totalEarned = scaledBase + questBonus;
         riftShards += totalEarned;
+        recordHallOfFameRun({
+          name: (player.name || 'You').slice(0, 14),
+          score: player.score,
+          grade,
+          diff: diffCfgEnd.label,
+          diffColor: diffCfgEnd.color,
+          kills: player.kills,
+          won,
+          date: todayKey()
+        });
         saveProgression();
         renderShardsUI();
         renderQuestsUI();
+        renderHofUI();
+        updateDifficultyUI();
         endShardsDetailEl.textContent = `(${diffCfgEnd.label} ${diffCfgEnd.rewardMult}× · Total: ${riftShards.toLocaleString()} ◈)`;
-        if (completedQuestNames.length > 0) {
-          endQuestBonusEl.textContent = `★ Quest Complete (+${questBonus} ◈): ${completedQuestNames.join(' · ')}`;
+        const bonusLines = [];
+        if (unlockedSovereign) bonusLines.push('APEX TROPHY UNLOCKED: SOVEREIGN SHIP!');
+        if (completedQuestNames.length > 0) bonusLines.push(`★ Quest Complete (+${questBonus} ◈): ${completedQuestNames.join(' · ')}`);
+        if (bonusLines.length > 0) {
+          endQuestBonusEl.textContent = bonusLines.join('  ·  ');
           endQuestBonusEl.classList.remove('hidden');
         } else {
           endQuestBonusEl.classList.add('hidden');
@@ -2809,9 +3046,15 @@
         if (type === 'boss') {
           const sp = safeSpawn(300);
           const bhp = currentDiff().bossHp;
-          boss = { x: sp.x, y: sp.y, hp: bhp, maxHp: bhp, r: 54, spin: 0, shockCd: 3.6, telegraph: 0, vx: 34, vy: 26, color: '#ff4f6d' };
-          activeEvent = { type: 'boss', title: 'BOSS ANOMALY', timer: 34 };
-          banner('BOSS ANOMALY', 'Trap it in a loop or blast with turrets!', 2.4);
+          const isTempest = Math.random() < 0.5;
+          boss = {
+            kind: isTempest ? 'tempest' : 'anomaly',
+            x: sp.x, y: sp.y, hp: bhp, maxHp: bhp, r: 54, spin: 0,
+            shockCd: isTempest ? 2.6 : 3.6, telegraph: 0,
+            vx: 34, vy: 26, color: isTempest ? '#c084fc' : '#ff4f6d'
+          };
+          activeEvent = { type: 'boss', title: isTempest ? 'STORM CITADEL' : 'DREADNOUGHT', timer: 36 };
+          banner(isTempest ? 'STORM CITADEL' : 'DREADNOUGHT', isTempest ? 'Dodge radial storm bursts · Loop or blast it!' : 'Trap it in a loop or blast with turrets!', 2.4);
           sfxPhaseHorn();
         } else if (type === 'solar_flare') {
           for (let i = 0; i < 3; i++) spawnCore(null);
@@ -3046,8 +3289,8 @@
             }
           }
         }
-        // Active Bot Pulse Cannon Fireback on ACE & APEX!
-        if (dCfg.botFireCd > 0 && mode === 'playing' && b.aiFireCd <= 0 && !b.isRemote && ensureProjectileSlot(false)) {
+        // Active Bot Pulse Cannon Fireback on ACE & APEX (5s opening grace so spawns feel fair!)
+        if (dCfg.botFireCd > 0 && mode === 'playing' && matchTime >= 5.0 && b.aiFireCd <= 0 && !b.isRemote && ensureProjectileSlot(false)) {
           let shotTgt = null, bestShotD = dCfg.id === 'apex' ? 520 : 420;
           for (const t of runners) {
             if (!t.alive || t.id === b.id) continue;
@@ -3157,7 +3400,8 @@
           // Smoothly shrink ring toward current phase target
           const targetR = PHASES[phaseIndex].targetR;
           if (currentArenaR > targetR) {
-            currentArenaR = Math.max(targetR, currentArenaR - (phaseIndex === 1 ? 8.8 : 6.4) * currentDiff().stormMult * dt);
+            const roomStorm = netRole === 'solo' ? 1 : customStormMult;
+            currentArenaR = Math.max(targetR, currentArenaR - (phaseIndex === 1 ? 8.8 : 6.4) * currentDiff().stormMult * roomStorm * dt);
           }
           // Pull drifting cores inside safe ring
           for (const c of cores) {
@@ -3213,12 +3457,30 @@
           boss.shockCd -= dt;
           if (boss.shockCd < 1.0 && boss.shockCd > 0) boss.telegraph = 1 - boss.shockCd;
           else if (boss.shockCd <= 0) {
-            boss.telegraph = 0; boss.shockCd = 4.2;
-            addShockwave(boss.x, boss.y, boss.r, 240, '#ff4f6d', 0.44, 6);
-            if (mode === 'playing') sfxBoom(0.65);
-            for (const r of runners) {
-              if (r.alive && !r.dashing && dist(boss.x, boss.y, r.x, r.y) < 240) {
-                damageRunner(r, { id: -99, name: 'Anomaly Boss', x: boss.x, y: boss.y, color: '#ff4f6d', alive: true }, 'Boss Pulse', false);
+            if (boss.kind === 'tempest') {
+              boss.telegraph = 0; boss.shockCd = 3.1;
+              addShockwave(boss.x, boss.y, boss.r, 175, '#c084fc', 0.36, 4.5);
+              if (mode === 'playing') sfxBoom(0.5);
+              const count = currentDiff().id === 'apex' ? 10 : 8;
+              for (let k = 0; k < count; k++) {
+                if (!ensureProjectileSlot(false)) break;
+                const ang = boss.spin + (k * Math.PI * 2) / count;
+                projectiles.push({
+                  x: boss.x + Math.cos(ang) * (boss.r + 6),
+                  y: boss.y + Math.sin(ang) * (boss.r + 6),
+                  vx: Math.cos(ang) * 350, vy: Math.sin(ang) * 350,
+                  ownerId: -99, color: k % 2 === 0 ? '#c084fc' : '#22f3e8',
+                  life: 1.65, fromCannon: false, pierce: false, hitIds: null
+                });
+              }
+            } else {
+              boss.telegraph = 0; boss.shockCd = 4.2;
+              addShockwave(boss.x, boss.y, boss.r, 240, '#ff4f6d', 0.44, 6);
+              if (mode === 'playing') sfxBoom(0.65);
+              for (const r of runners) {
+                if (r.alive && !r.dashing && dist(boss.x, boss.y, r.x, r.y) < 240) {
+                  damageRunner(r, { id: -99, name: 'Anomaly Boss', x: boss.x, y: boss.y, color: '#ff4f6d', alive: true }, 'Boss Pulse', false);
+                }
               }
             }
           }
@@ -4092,24 +4354,196 @@
       }
 
       function drawBoss(b) {
-        stampGlow('#ff4f6d', b.x, b.y, b.r * 2.2, 0.45);
+        const isTempest = b.kind === 'tempest';
+        const mainC = isTempest ? '#c084fc' : '#ff4f6d';
+        const accentC = isTempest ? '#22f3e8' : '#fbbf24';
+        const hullDark = isTempest ? '#110a24' : '#1b0810';
+        const hullMid = isTempest ? '#211342' : '#330d19';
+        const charge = clamp(b.telegraph || 0, 0, 1);
+
+        // Ambient reactor halo (pre-baked sprite, zero shadowBlur!)
+        stampGlow(mainC, b.x, b.y, b.r * (2.15 + charge * 0.45), 0.42 + charge * 0.25);
+
         ctx.save(); ctx.translate(b.x, b.y);
-        if (b.telegraph > 0) {
-          ctx.strokeStyle = `rgba(255,79,109,${0.3 + b.telegraph * 0.65})`;
-          ctx.lineWidth = 3; ctx.setLineDash([10, 8]);
-          ctx.beginPath(); ctx.arc(0, 0, 240, 0, 6.283185); ctx.stroke(); ctx.setLineDash([]);
+
+        // Attack telegraph danger ring
+        if (charge > 0) {
+          const trigR = isTempest ? 185 : 240;
+          ctx.strokeStyle = isTempest ? `rgba(192,132,252,${0.28 + charge * 0.65})` : `rgba(255,79,109,${0.28 + charge * 0.65})`;
+          ctx.lineWidth = 2.5 + charge * 2;
+          ctx.setLineDash([12, 8]);
+          ctx.beginPath(); ctx.arc(0, 0, trigR, 0, 6.283185); ctx.stroke();
+          ctx.setLineDash([]);
         }
-        ctx.rotate(b.spin);
-        ctx.strokeStyle = '#ff4f6d'; ctx.fillStyle = '#1c0610'; ctx.lineWidth = 4;
-        ctx.beginPath();
-        for (let i = 0; i < 8; i++) {
-          const a = i * 0.7854, rad = i % 2 === 0 ? b.r : b.r * 0.7;
-          i === 0 ? ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad) : ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+
+        if (isTempest) {
+          // STORM CITADEL — Heavy orbital Tesla mothership with 4 rotating articulated pylon cannons
+          ctx.save(); ctx.rotate(b.spin * 0.85);
+
+          // Crackling plasma bridge arcs between adjacent pylons when charging
+          if (charge > 0.12) {
+            ctx.strokeStyle = '#e0f2fe';
+            ctx.lineWidth = 1.6 + charge * 2;
+            ctx.globalAlpha = 0.45 + charge * 0.5;
+            for (let k = 0; k < 4; k++) {
+              const a1 = k * 1.5708, a2 = (k + 1) * 1.5708;
+              const r1 = b.r * 0.92;
+              const x1 = Math.cos(a1) * r1, y1 = Math.sin(a1) * r1;
+              const x2 = Math.cos(a2) * r1, y2 = Math.sin(a2) * r1;
+              const mx = (x1 + x2) * 0.5 + Math.sin(worldTime * 40 + k * 2) * 7;
+              const my = (y1 + y2) * 0.5 + Math.cos(worldTime * 36 + k * 2) * 7;
+              ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(mx, my); ctx.lineTo(x2, y2); ctx.stroke();
+            }
+            ctx.globalAlpha = 1;
+          }
+
+          // 4 articulated armor pylon arms + cannon barrels
+          for (let k = 0; k < 4; k++) {
+            ctx.save(); ctx.rotate(k * 1.5708);
+            // Outer pylon armor strut
+            ctx.fillStyle = hullDark; ctx.strokeStyle = mainC; ctx.lineWidth = 2.0;
+            ctx.beginPath();
+            ctx.moveTo(18, -11); ctx.lineTo(b.r * 0.82, -16); ctx.lineTo(b.r * 1.08, -7);
+            ctx.lineTo(b.r * 1.08, 7); ctx.lineTo(b.r * 0.82, 16); ctx.lineTo(18, 11);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+            // Lit upper pylon bevel
+            ctx.fillStyle = hullMid; ctx.strokeStyle = accentC; ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.moveTo(22, -6); ctx.lineTo(b.r * 0.78, -9); ctx.lineTo(b.r * 0.92, 0);
+            ctx.lineTo(b.r * 0.78, 9); ctx.lineTo(22, 6);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+            // Glowing cannon emitter tip
+            ctx.fillStyle = charge > 0.35 ? '#ffffff' : accentC;
+            ctx.beginPath(); ctx.arc(b.r * 1.02, 0, 4.2 + charge * 2.4, 0, 6.283185); ctx.fill();
+            // Energy conduit line along arm
+            ctx.strokeStyle = charge > 0.3 ? '#fef08a' : mainC;
+            ctx.lineWidth = 2.0;
+            ctx.beginPath(); ctx.moveTo(20, 0); ctx.lineTo(b.r * 0.95, 0); ctx.stroke();
+            ctx.restore();
+          }
+
+          // Heavy armored octagonal fortress chassis
+          ctx.fillStyle = hullDark; ctx.strokeStyle = mainC; ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          for (let i = 0; i < 8; i++) {
+            const a = i * 0.7854 + 0.3927, rad = b.r * 0.62;
+            i === 0 ? ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad) : ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+          }
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.restore();
+
+          // Counter-rotating inner hex containment ring + glowing singularity eye
+          ctx.save(); ctx.rotate(-b.spin * 1.6);
+          ctx.strokeStyle = accentC; ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          for (let i = 0; i < 6; i++) {
+            const a = i * 1.0472, rad = b.r * 0.38;
+            i === 0 ? ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad) : ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+          }
+          ctx.closePath(); ctx.fillStyle = '#0b081b'; ctx.fill(); ctx.stroke();
+          // Crosshair capacitor bars
+          ctx.strokeStyle = mainC; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(-b.r * 0.32, 0); ctx.lineTo(b.r * 0.32, 0); ctx.moveTo(0, -b.r * 0.32); ctx.lineTo(0, b.r * 0.32); ctx.stroke();
+          ctx.restore();
+          ctx.fillStyle = charge > 0.4 ? '#ffffff' : accentC;
+          ctx.beginPath(); ctx.arc(0, 0, b.r * (0.17 + charge * 0.05), 0, 6.283185); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(0, 0, b.r * 0.09, 0, 6.283185); ctx.fill();
+
+        } else {
+          // CRIMSON DREADNOUGHT — Menacing armored siege warship that tracks the player!
+          const faceAng = (Math.hypot(b.vx || 0, b.vy || 0) > 2) ? Math.atan2(b.vy, b.vx) : b.spin * 0.35;
+          ctx.rotate(faceAng);
+
+          // Twin heavy stern plasma thrusters
+          const flame = 18 + Math.sin(worldTime * 28) * 6 + charge * 10;
+          drawJetPlume(ctx, -b.r * 0.68, -19, flame, 6.2, '#ff4f6d', '#fde047');
+          drawJetPlume(ctx, -b.r * 0.68,  19, flame, 6.2, '#ff4f6d', '#fde047');
+          drawJetPlume(ctx, -b.r * 0.78,   0, flame * 1.25, 7.2, '#fb923c', '#ffffff');
+
+          // Swept forward-curving siege scythe mandibles / heavy armor wings
+          ctx.fillStyle = hullDark; ctx.strokeStyle = mainC; ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(b.r * 1.08, -10);
+          ctx.lineTo(b.r * 0.48, -18);
+          ctx.lineTo(b.r * 0.78, -b.r * 0.86);
+          ctx.lineTo(b.r * 0.14, -b.r * 0.72);
+          ctx.lineTo(-b.r * 0.42, -b.r * 0.92);
+          ctx.lineTo(-b.r * 0.82, -b.r * 0.56);
+          ctx.lineTo(-b.r * 0.62, -16);
+          ctx.lineTo(-b.r * 0.82, 0);
+          ctx.lineTo(-b.r * 0.62, 16);
+          ctx.lineTo(-b.r * 0.82, b.r * 0.56);
+          ctx.lineTo(-b.r * 0.42, b.r * 0.92);
+          ctx.lineTo(b.r * 0.14, b.r * 0.72);
+          ctx.lineTo(b.r * 0.78, b.r * 0.86);
+          ctx.lineTo(b.r * 0.48, 18);
+          ctx.lineTo(b.r * 1.08, 10);
+          ctx.lineTo(b.r * 0.72, 0);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+
+          // Elevated multi-plate armored fuselage spine
+          ctx.fillStyle = hullMid; ctx.strokeStyle = '#ff8fa3'; ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(b.r * 0.88, 0);
+          ctx.lineTo(b.r * 0.32, -21);
+          ctx.lineTo(-b.r * 0.52, -24);
+          ctx.lineTo(-b.r * 0.68, 0);
+          ctx.lineTo(-b.r * 0.52, 24);
+          ctx.lineTo(b.r * 0.32, 21);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+
+          // Wing armor vents & glowing weapon rails
+          ctx.strokeStyle = charge > 0.3 ? '#fde047' : mainC;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(b.r * 0.96, -12); ctx.lineTo(b.r * 0.28, -14);
+          ctx.moveTo(b.r * 0.96,  12); ctx.lineTo(b.r * 0.28,  14);
+          ctx.moveTo(b.r * 0.64, -b.r * 0.76); ctx.lineTo(-b.r * 0.36, -b.r * 0.78);
+          ctx.moveTo(b.r * 0.64,  b.r * 0.76); ctx.lineTo(-b.r * 0.36,  b.r * 0.78);
+          ctx.stroke();
+
+          // Forward twin plasma eyes / mandible emitters
+          ctx.fillStyle = charge > 0.3 ? '#ffffff' : accentC;
+          ctx.beginPath();
+          ctx.arc(b.r * 0.98, -10, 3.2 + charge * 2, 0, 6.283185);
+          ctx.arc(b.r * 0.98,  10, 3.2 + charge * 2, 0, 6.283185);
+          ctx.fill();
+
+          // Embedded spinning dorsal reactor turbine
+          ctx.save(); ctx.translate(-4, 0); ctx.rotate(b.spin * 1.9);
+          ctx.strokeStyle = accentC; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.arc(0, 0, 14, 0, 1.5); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, 0, 14, 2.094, 3.594); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, 0, 14, 4.188, 5.688); ctx.stroke();
+          ctx.restore();
+          ctx.fillStyle = charge > 0.4 ? '#ffffff' : mainC;
+          ctx.beginPath(); ctx.arc(-4, 0, 7.5 + charge * 2.5, 0, 6.283185); ctx.fill();
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath(); ctx.arc(-4, 0, 3.6, 0, 6.283185); ctx.fill();
         }
-        ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
-        const w = 88, h = 8;
-        ctx.fillStyle = 'rgba(0,0,0,0.85)'; ctx.fillRect(b.x - w / 2, b.y - b.r - 22, w, h);
-        ctx.fillStyle = '#ff4f6d'; ctx.fillRect(b.x - w / 2 + 1, b.y - b.r - 21, (w - 2) * clamp(b.hp / b.maxHp, 0, 1), h - 2);
+        ctx.restore();
+
+        // Tactical Boss Nameplate + Segmented HP Bar
+        const bw = 112, bh = 9, bx = b.x - bw / 2, by = b.y - b.r - 28;
+        ctx.font = '900 9.5px ui-sans-serif, system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#040a14';
+        ctx.fillText(isTempest ? 'STORM CITADEL' : 'DREADNOUGHT', b.x + 1, by - 4);
+        ctx.fillStyle = mainC;
+        ctx.fillText(isTempest ? 'STORM CITADEL' : 'DREADNOUGHT', b.x, by - 5);
+        ctx.fillStyle = 'rgba(4,10,20,0.92)';
+        ctx.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
+        ctx.strokeStyle = mainC + 'cc'; ctx.lineWidth = 1.2;
+        ctx.strokeRect(bx - 1, by - 1, bw + 2, bh + 2);
+        const hpRatio = clamp(b.hp / b.maxHp, 0, 1);
+        ctx.fillStyle = mainC;
+        ctx.fillRect(bx, by, bw * hpRatio, bh);
+        // Segmented HP ticks
+        ctx.fillStyle = 'rgba(4,10,20,0.75)';
+        for (let s = 1; s < b.maxHp; s++) {
+          ctx.fillRect(bx + (bw * s) / b.maxHp, by, 1.5, bh);
+        }
       }
 
       function drawRift(rf) {
@@ -4144,16 +4578,54 @@
 
       function drawTrail(r) {
         const pts = r.trail;
+        if (pts.length < 1) return;
+        const tid = r.isPlayer ? (r.trailId || 'classic') : 'classic';
         ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
         ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
         for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
         ctx.lineTo(r.x, r.y);
         const col = r.buffs.razor > 0 ? '#ff4f79' : (r.buffs.echo > 0 ? '#fcd34d' : r.color);
         const wm = r.buffs.echo > 0 ? 1.35 : 1;
-        // Pure layered strokes — silky neon glow with ZERO shadowBlur cost!
-        ctx.strokeStyle = col; ctx.globalAlpha = 0.22; ctx.lineWidth = (r.isPlayer ? 13 : 9.5) * wm; ctx.stroke();
-        ctx.globalAlpha = 0.92; ctx.lineWidth = (r.isPlayer ? 4.8 : 3.4) * wm; ctx.stroke();
-        ctx.strokeStyle = '#ffffff'; ctx.globalAlpha = 0.72; ctx.lineWidth = 1.6; ctx.stroke();
+
+        if (tid === 'prismatic' && r.buffs.razor <= 0 && r.buffs.echo <= 0) {
+          const hue = (worldTime * 110) % 360;
+          ctx.strokeStyle = `hsl(${hue}, 95%, 62%)`; ctx.globalAlpha = 0.28; ctx.lineWidth = 15 * wm; ctx.stroke();
+          ctx.strokeStyle = `hsl(${(hue + 65) % 360}, 95%, 66%)`; ctx.globalAlpha = 0.92; ctx.lineWidth = 5.4 * wm; ctx.stroke();
+          ctx.strokeStyle = `hsl(${(hue + 145) % 360}, 100%, 82%)`; ctx.globalAlpha = 0.85; ctx.lineWidth = 2.0; ctx.stroke();
+        } else if (tid === 'ember' && r.buffs.razor <= 0 && r.buffs.echo <= 0) {
+          ctx.strokeStyle = '#ea580c'; ctx.globalAlpha = 0.30; ctx.lineWidth = 15 * wm; ctx.stroke();
+          ctx.strokeStyle = '#fb923c'; ctx.globalAlpha = 0.94; ctx.lineWidth = 5.2 * wm; ctx.stroke();
+          ctx.strokeStyle = '#fef08a'; ctx.globalAlpha = 0.85; ctx.lineWidth = 2.0; ctx.stroke();
+          // Glowing ember ticks drifting along ribbon
+          ctx.fillStyle = '#fde047';
+          for (let i = 1; i < pts.length; i += 4) {
+            const ox = Math.sin(worldTime * 9 + i * 1.7) * 5.5;
+            const oy = Math.cos(worldTime * 8 + i * 2.1) * 5.5;
+            ctx.globalAlpha = 0.45 + 0.35 * Math.sin(worldTime * 12 + i);
+            ctx.beginPath(); ctx.arc(pts[i].x + ox, pts[i].y + oy, 2.0, 0, 6.283185); ctx.fill();
+          }
+        } else if (tid === 'plasma' && r.buffs.razor <= 0 && r.buffs.echo <= 0) {
+          const pulse = 0.85 + 0.25 * Math.sin(worldTime * 14);
+          ctx.strokeStyle = '#0ea5e9'; ctx.globalAlpha = 0.28; ctx.lineWidth = 16 * pulse * wm; ctx.stroke();
+          ctx.strokeStyle = '#38bdf8'; ctx.globalAlpha = 0.92; ctx.lineWidth = 5.8 * wm; ctx.stroke();
+          ctx.strokeStyle = '#e0f2fe'; ctx.globalAlpha = 0.92; ctx.lineWidth = 2.4; ctx.stroke();
+        } else if (tid === 'lightning' && r.buffs.razor <= 0 && r.buffs.echo <= 0) {
+          ctx.strokeStyle = '#c6ff42'; ctx.globalAlpha = 0.24; ctx.lineWidth = 14 * wm; ctx.stroke();
+          ctx.strokeStyle = '#a3e635'; ctx.globalAlpha = 0.9; ctx.lineWidth = 4.4 * wm; ctx.stroke();
+          // Jagged electric crackle overlay
+          ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+          for (let i = 1; i < pts.length; i += 2) {
+            const j = Math.sin(worldTime * 48 + i * 3.7) * 5.5;
+            ctx.lineTo(pts[i].x + j, pts[i].y - j * 0.7);
+          }
+          ctx.lineTo(r.x, r.y);
+          ctx.strokeStyle = '#f7fee7'; ctx.globalAlpha = 0.88; ctx.lineWidth = 1.6; ctx.stroke();
+        } else {
+          // Pure layered strokes — silky neon glow with ZERO shadowBlur cost!
+          ctx.strokeStyle = col; ctx.globalAlpha = 0.22; ctx.lineWidth = (r.isPlayer ? 13 : 9.5) * wm; ctx.stroke();
+          ctx.globalAlpha = 0.92; ctx.lineWidth = (r.isPlayer ? 4.8 : 3.4) * wm; ctx.stroke();
+          ctx.strokeStyle = '#ffffff'; ctx.globalAlpha = 0.72; ctx.lineWidth = 1.6; ctx.stroke();
+        }
         ctx.restore();
       }
 
@@ -4382,6 +4854,71 @@
 
           drawCanopy(c, 8.5, 0, 3.8, 1.8, coreColor, trim);
 
+        } else if (skinId === 'void_reaper') {
+          // VOID REAPER — Forward-swept twin scythe interceptor
+          drawJetPlume(c, -9.5, -5.0, jetLen * 1.1, 2.4, mainColor, trim);
+          drawJetPlume(c, -9.5,  5.0, jetLen * 1.1, 2.4, mainColor, trim);
+          drawJetPlume(c, -11, 0, jetLen * 1.35, 3.0, trim, '#ffffff');
+          c.fillStyle = hullDark; c.strokeStyle = mainColor; c.lineWidth = 1.75;
+          c.beginPath();
+          c.moveTo(20, 0); c.lineTo(10, -4.5); c.lineTo(17, -14.5); c.lineTo(6, -11.5);
+          c.lineTo(-4, -14.5); c.lineTo(-12, -9.5); c.lineTo(-9, -4);
+          c.lineTo(-12, 0); c.lineTo(-9, 4); c.lineTo(-12, 9.5);
+          c.lineTo(-4, 14.5); c.lineTo(6, 11.5); c.lineTo(17, 14.5); c.lineTo(10, 4.5);
+          c.closePath(); c.fill(); c.stroke();
+          c.fillStyle = bodyGrad; c.strokeStyle = trim; c.lineWidth = 1.3;
+          c.beginPath();
+          c.moveTo(18, 0); c.lineTo(3, -5.2); c.lineTo(-8, -6.5); c.lineTo(-5, 0); c.lineTo(-8, 6.5); c.lineTo(3, 5.2);
+          c.closePath(); c.fill(); c.stroke();
+          c.strokeStyle = trim; c.lineWidth = 1.4;
+          c.beginPath(); c.moveTo(15, -13); c.lineTo(2, -8); c.moveTo(15, 13); c.lineTo(2, 8); c.stroke();
+          drawCanopy(c, 5.5, 0, 4.6, 1.9, coreColor, trim);
+
+        } else if (skinId === 'chrono_wing') {
+          // CHRONO WING — Orbital halo ring craft with split golden nose
+          drawJetPlume(c, -10.5, -3.5, jetLen, 2.2, mainColor, trim);
+          drawJetPlume(c, -10.5,  3.5, jetLen, 2.2, mainColor, trim);
+          c.save();
+          c.rotate(time * 2.2);
+          c.strokeStyle = trim; c.lineWidth = 1.5; c.globalAlpha = 0.78;
+          c.beginPath(); c.arc(0, 0, 12.8, 0.25, 2.89); c.stroke();
+          c.beginPath(); c.arc(0, 0, 12.8, 3.39, 6.03); c.stroke();
+          c.restore();
+          c.fillStyle = hullDark; c.strokeStyle = mainColor; c.lineWidth = 1.7;
+          c.beginPath();
+          c.moveTo(21, -2.5); c.lineTo(13, -1.5); c.lineTo(13, 1.5); c.lineTo(21, 2.5);
+          c.lineTo(8, 7.2); c.lineTo(-6, 13.5); c.lineTo(-12.5, 8.5);
+          c.lineTo(-8.5, 0); c.lineTo(-12.5, -8.5); c.lineTo(-6, -13.5); c.lineTo(8, -7.2);
+          c.closePath(); c.fill(); c.stroke();
+          c.fillStyle = bodyGrad; c.strokeStyle = trim; c.lineWidth = 1.2;
+          c.beginPath(); c.moveTo(15, 0); c.lineTo(4, -5.5); c.lineTo(-7, -5.2); c.lineTo(-4.5, 0); c.lineTo(-7, 5.2); c.lineTo(4, 5.5); c.closePath(); c.fill(); c.stroke();
+          c.fillStyle = coreColor; c.beginPath(); c.arc(0, 0, 3.1, 0, 6.283185); c.fill();
+          c.fillStyle = '#ffffff'; c.beginPath(); c.arc(0, 0, 1.4, 0, 6.283185); c.fill();
+          drawCanopy(c, 8.5, 0, 3.6, 1.6, coreColor, trim);
+
+        } else if (skinId === 'sovereign') {
+          // SOVEREIGN — APEX Trophy Gilded Royal Dreadnought
+          drawJetPlume(c, -10.5, -6.2, jetLen * 1.15, 2.5, mainColor, trim);
+          drawJetPlume(c, -10.5,  6.2, jetLen * 1.15, 2.5, mainColor, trim);
+          drawJetPlume(c, -12.5, 0, jetLen * 1.55, 3.3, '#22f3e8', '#ffffff');
+          c.fillStyle = hullDark; c.strokeStyle = mainColor; c.lineWidth = 1.9;
+          c.beginPath();
+          c.moveTo(22, 0); c.lineTo(11, -5.2); c.lineTo(14, -9.8); c.lineTo(5, -8.5);
+          c.lineTo(-2, -16.5); c.lineTo(-10, -14.8); c.lineTo(-14.5, -10.5); c.lineTo(-9.5, -4.5);
+          c.lineTo(-13, 0); c.lineTo(-9.5, 4.5); c.lineTo(-14.5, 10.5); c.lineTo(-10, 14.8);
+          c.lineTo(-2, 16.5); c.lineTo(5, 8.5); c.lineTo(14, 9.8); c.lineTo(11, 5.2);
+          c.closePath(); c.fill(); c.stroke();
+          c.fillStyle = bodyGrad; c.strokeStyle = trim; c.lineWidth = 1.45;
+          c.beginPath();
+          c.moveTo(20, 0); c.lineTo(6, -6.2); c.lineTo(-9, -7.8); c.lineTo(-6, 0); c.lineTo(-9, 7.8); c.lineTo(6, 6.2);
+          c.closePath(); c.fill(); c.stroke();
+          // Royal diamond core crest
+          c.fillStyle = '#22f3e8'; c.strokeStyle = trim; c.lineWidth = 1.0;
+          c.beginPath(); c.moveTo(3.5, 0); c.lineTo(-1, -3.5); c.lineTo(-5, 0); c.lineTo(-1, 3.5); c.closePath(); c.fill(); c.stroke();
+          c.strokeStyle = trim; c.lineWidth = 1.25;
+          c.beginPath(); c.moveTo(1, -12); c.lineTo(-9, -13); c.moveTo(1, 12); c.lineTo(-9, 13); c.stroke();
+          drawCanopy(c, 9.5, 0, 4.4, 2.1, coreColor, trim);
+
         } else {
           // INTERCEPTOR — Razor-swept modern delta fighter with forward canards
           drawJetPlume(c, -8.5, -4.8, jetLen, 2.6, mainColor, trim);
@@ -4440,6 +4977,44 @@
         hangarCtx.lineWidth = 1.6;
         hangarCtx.setLineDash([10, 8]);
         hangarCtx.beginPath(); hangarCtx.arc(0, 0, 46, 0, 6.283185); hangarCtx.stroke();
+        hangarCtx.restore();
+
+        // Live Trail FX preview ribbon flowing behind the ship
+        hangarCtx.save();
+        const tid = selectedTrailId;
+        hangarCtx.lineCap = 'round';
+        hangarCtx.beginPath();
+        for (let i = 0; i <= 14; i++) {
+          const px = cx - 22 - i * 6.5;
+          const py = cy + Math.sin(worldTime * 4.5 + i * 0.55) * 4.5;
+          if (i === 0) hangarCtx.moveTo(px, py); else hangarCtx.lineTo(px, py);
+        }
+        if (tid === 'prismatic') {
+          const h0 = (worldTime * 120) % 360;
+          hangarCtx.strokeStyle = `hsl(${h0},95%,62%)`; hangarCtx.globalAlpha = 0.35; hangarCtx.lineWidth = 14; hangarCtx.stroke();
+          hangarCtx.strokeStyle = `hsl(${(h0 + 70) % 360},95%,68%)`; hangarCtx.globalAlpha = 0.92; hangarCtx.lineWidth = 5; hangarCtx.stroke();
+        } else if (tid === 'ember') {
+          hangarCtx.strokeStyle = '#ea580c'; hangarCtx.globalAlpha = 0.35; hangarCtx.lineWidth = 13; hangarCtx.stroke();
+          hangarCtx.strokeStyle = '#fb923c'; hangarCtx.globalAlpha = 0.92; hangarCtx.lineWidth = 4.6; hangarCtx.stroke();
+          hangarCtx.strokeStyle = '#fef08a'; hangarCtx.globalAlpha = 0.85; hangarCtx.lineWidth = 1.8; hangarCtx.stroke();
+        } else if (tid === 'plasma') {
+          hangarCtx.strokeStyle = '#0ea5e9'; hangarCtx.globalAlpha = 0.35; hangarCtx.lineWidth = 15; hangarCtx.stroke();
+          hangarCtx.strokeStyle = '#38bdf8'; hangarCtx.globalAlpha = 0.95; hangarCtx.lineWidth = 5.4; hangarCtx.stroke();
+          hangarCtx.strokeStyle = '#e0f2fe'; hangarCtx.globalAlpha = 0.9; hangarCtx.lineWidth = 2.1; hangarCtx.stroke();
+        } else if (tid === 'lightning') {
+          hangarCtx.strokeStyle = '#c6ff42'; hangarCtx.globalAlpha = 0.28; hangarCtx.lineWidth = 12; hangarCtx.stroke();
+          hangarCtx.beginPath();
+          for (let i = 0; i <= 14; i++) {
+            const px = cx - 22 - i * 6.5;
+            const py = cy + Math.sin(worldTime * 34 + i * 2.9) * 7.5;
+            if (i === 0) hangarCtx.moveTo(px, py); else hangarCtx.lineTo(px, py);
+          }
+          hangarCtx.strokeStyle = '#f7fee7'; hangarCtx.globalAlpha = 0.9; hangarCtx.lineWidth = 1.9; hangarCtx.stroke();
+        } else {
+          hangarCtx.strokeStyle = skin.color; hangarCtx.globalAlpha = 0.25; hangarCtx.lineWidth = 11; hangarCtx.stroke();
+          hangarCtx.globalAlpha = 0.85; hangarCtx.lineWidth = 3.8; hangarCtx.stroke();
+          hangarCtx.strokeStyle = '#fff'; hangarCtx.globalAlpha = 0.65; hangarCtx.lineWidth = 1.4; hangarCtx.stroke();
+        }
         hangarCtx.restore();
 
         // Draw crisp 2.6x scaled ship with gentle banking oscillation
@@ -4819,6 +5394,8 @@
           const id = btn.dataset.diff;
           const cfg = DIFFICULTIES.find(x => x.id === id) || DIFFICULTIES[1];
           const active = id === selectedDiffId;
+          const trophy = (diffWins[id] || 0) > 0 ? ' ★' : '';
+          btn.textContent = `${cfg.label}${trophy}`;
           btn.setAttribute('aria-pressed', active ? 'true' : 'false');
           btn.style.background = active ? cfg.color : 'rgba(6,13,25,0.88)';
           btn.style.borderColor = active ? '#ffffffcc' : `${cfg.color}66`;
@@ -5131,12 +5708,18 @@
         skinTagLabel.style.color = s.color;
         skinTagLabel.style.borderColor = `${s.color}55`;
         skinTagLabel.style.background = `${s.color}20`;
+        if (skinPerkLabelEl) skinPerkLabelEl.textContent = s.perkText || '';
         if (unlocked) {
           skinLockBadge.classList.add('hidden');
           unlockSkinBtn.classList.add('hidden');
           lastUnlockedSkinIdx = selectedSkinIdx;
+        } else if (s.unlockType === 'apex_win') {
+          skinLockBadge.classList.remove('hidden');
+          if (skinLockTextEl) skinLockTextEl.textContent = 'Win on APEX';
+          unlockSkinBtn.classList.add('hidden');
         } else {
           skinLockBadge.classList.remove('hidden');
+          if (skinLockTextEl) skinLockTextEl.textContent = `◈ ${s.cost} Locked`;
           unlockSkinBtn.classList.remove('hidden');
           const canAfford = riftShards >= s.cost;
           unlockSkinBtn.textContent = `Unlock ◈ ${s.cost}`;
@@ -5151,7 +5734,7 @@
           const isUnl = unlockedSkins.has(sk.id);
           d.className = 'h-2 rounded-full transition-all cursor-pointer';
           d.style.width = active ? '18px' : '7px';
-          d.style.background = active ? sk.color : (isUnl ? 'rgba(255,255,255,0.28)' : 'rgba(251,191,36,0.35)');
+          d.style.background = active ? sk.color : (isUnl ? 'rgba(255,255,255,0.28)' : (sk.unlockType === 'apex_win' ? 'rgba(255,79,109,0.55)' : 'rgba(251,191,36,0.35)'));
           d.addEventListener('click', (e) => {
             e.stopPropagation();
             selectedSkinIdx = idx;
@@ -5164,7 +5747,7 @@
       }
       function unlockCurrentSkin() {
         const s = SHIP_SKINS[selectedSkinIdx];
-        if (unlockedSkins.has(s.id) || riftShards < s.cost) { haptic(12); return; }
+        if (s.unlockType === 'apex_win' || unlockedSkins.has(s.id) || riftShards < s.cost) { haptic(12); return; }
         riftShards -= s.cost;
         unlockedSkins.add(s.id);
         lastUnlockedSkinIdx = selectedSkinIdx;
@@ -5175,6 +5758,53 @@
         renderHangar();
         ensureAudio(); sfxLevelUp(); haptic([20, 35, 25]);
       }
+      function cycleOrUnlockTrail() {
+        ensureAudio();
+        const curIdx = Math.max(0, TRAIL_FX.findIndex(t => t.id === selectedTrailId));
+        const cur = TRAIL_FX[curIdx];
+        // If previewing a locked trail and player can afford it, unlock & equip immediately!
+        if (!unlockedTrails.has(cur.id) && riftShards >= cur.cost) {
+          riftShards -= cur.cost;
+          unlockedTrails.add(cur.id);
+          saveProgression();
+          renderShardsUI();
+          renderTrailUI();
+          renderHangar();
+          sfxLevelUp(); haptic([20, 35, 25]);
+          return;
+        }
+        // Otherwise cycle to next Trail FX
+        const next = TRAIL_FX[(curIdx + 1) % TRAIL_FX.length];
+        selectedTrailId = next.id;
+        if (unlockedTrails.has(next.id)) storageSet('living_rifts_trail', next.id);
+        renderTrailUI();
+        renderHangar();
+        if (!muted) tone(440, 620, 0.06, 'triangle', 0.07);
+      }
+      if (trailCycleBtn) {
+        let lastTrTap = 0;
+        trailCycleBtn.addEventListener('pointerdown', (e) => {
+          e.stopPropagation(); e.preventDefault();
+          lastTrTap = performance.now();
+          cycleOrUnlockTrail();
+        });
+        trailCycleBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (performance.now() - lastTrTap < 450) return;
+          cycleOrUnlockTrail();
+        });
+      }
+      if (startHofBtn) startHofBtn.addEventListener('click', (e) => {
+        e.stopPropagation(); renderHofUI();
+        hofOverlay.classList.remove('hidden'); hofOverlay.classList.add('flex');
+      });
+      if (closeHofBtn) closeHofBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        hofOverlay.classList.add('hidden'); hofOverlay.classList.remove('flex');
+      });
+      if (hofOverlay) hofOverlay.addEventListener('click', (e) => {
+        if (e.target === hofOverlay) { hofOverlay.classList.add('hidden'); hofOverlay.classList.remove('flex'); }
+      });
       unlockSkinBtn.addEventListener('click', (e) => { e.stopPropagation(); unlockCurrentSkin(); });
       function cycleSkin(delta) {
         selectedSkinIdx = (selectedSkinIdx + delta + SHIP_SKINS.length) % SHIP_SKINS.length;
@@ -5339,6 +5969,8 @@
           mpEntryView.classList.add('hidden');
           mpLobbyView.classList.remove('hidden');
           mpStartBtn.classList.remove('hidden');
+          if (mpHostSettingsEl) mpHostSettingsEl.classList.remove('hidden');
+          if (mpDiffSelect) mpDiffSelect.value = selectedDiffId;
           mpGuestWaitEl.classList.add('hidden');
           broadcastLobby();
           mpSetStatus('Share link or code with friends!', '#34d399');
@@ -5395,6 +6027,7 @@
             mpEntryView.classList.add('hidden');
             mpLobbyView.classList.remove('hidden');
             mpStartBtn.classList.add('hidden');
+            if (mpHostSettingsEl) mpHostSettingsEl.classList.add('hidden');
             mpGuestWaitEl.classList.remove('hidden');
             const mySkin = SHIP_SKINS[unlockedSkins.has(SHIP_SKINS[selectedSkinIdx].id) ? selectedSkinIdx : lastUnlockedSkinIdx];
             const myName = (playerNameInput.value.trim() || 'Guest').slice(0, 14);
@@ -5407,6 +6040,9 @@
               renderMpRoster(msg.roster || []);
             } else if (msg.t === 'start') {
               myRunnerId = msg.runnerId;
+              if (msg.diff && DIFFICULTIES.some(d => d.id === msg.diff)) { selectedDiffId = msg.diff; updateDifficultyUI(); }
+              customStormMult = Number(msg.stormMult) || 1;
+              customArenaMaxR = Number(msg.maxR) || MAX_ARENA_RADIUS;
               closeMpModal();
               startGuestMatch();
             } else if (msg.t === 'snap') {
@@ -5443,11 +6079,15 @@
         }
       }
       function startMpHostMatch() {
+        const diff = mpDiffSelect ? mpDiffSelect.value : selectedDiffId;
+        if (DIFFICULTIES.some(d => d.id === diff)) { selectedDiffId = diff; storageSet('living_rifts_diff', diff); updateDifficultyUI(); }
+        customStormMult = mpStormSelect ? (Number(mpStormSelect.value) || 1) : 1;
+        customArenaMaxR = mpArenaSelect ? (Number(mpArenaSelect.value) || MAX_ARENA_RADIUS) : MAX_ARENA_RADIUS;
         closeMpModal();
         startGame();
         for (const g of netGuests.values()) {
           if (g.conn && g.conn.open) {
-            try { g.conn.send({ t: 'start', runnerId: g.runnerId }); } catch {}
+            try { g.conn.send({ t: 'start', runnerId: g.runnerId, diff: selectedDiffId, stormMult: customStormMult, maxR: customArenaMaxR }); } catch {}
           }
         }
         netSnapTimer = 0;
