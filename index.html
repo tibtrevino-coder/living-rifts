@@ -444,6 +444,7 @@
       <div class="flex flex-col gap-2.5">
         <button id="resumeBtn" type="button" class="play-cta rounded-xl py-2.5 text-sm font-black uppercase tracking-wider cursor-pointer">Resume</button>
         <button id="pauseHelpBtn" type="button" class="rounded-xl py-2.5 text-xs font-bold uppercase tracking-wider bg-amber-400/15 hover:bg-amber-400/25 border border-amber-300/40 text-amber-200 cursor-pointer">How to Play</button>
+        <button id="pauseMusicBtn" type="button" class="rounded-xl py-2.5 text-xs font-bold uppercase tracking-wider bg-cyan-400/15 hover:bg-cyan-400/25 border border-cyan-300/40 text-cyan-200 cursor-pointer">♫ Music: On</button>
         <button id="quitBtn" type="button" class="rounded-xl py-2.5 text-xs font-bold uppercase tracking-wider bg-slate-900/90 hover:bg-slate-800 border border-cyan-200/20 text-cyan-100 cursor-pointer">Title Screen</button>
       </div>
     </div>
@@ -1061,18 +1062,34 @@
       }
 
       // ============================================================
-      // Procedural Web Audio + Dynamic Adaptive Synth Music (Mobile-Ready!)
+      // Dark Sci-Fi Synthwave Audio Engine (D-Minor / Mobile-Ready)
       // ============================================================
       let audioCtx = null;
       let masterGain = null;
       let audioUnlocked = false;
-      const NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+      let musicMuted = storageGet('living_rifts_music_muted', '0') === '1';
+      const pauseMusicBtn = document.getElementById('pauseMusicBtn');
+      // D-minor pentatonic for sleek, non-cheesy orb chimes
+      const NOTES = [293.66, 349.23, 392.00, 440.00, 523.25, 587.33];
       let orbStreak = 0, lastOrbSfx = 0;
       let musicStep = 0, musicNextMs = 0, musicTimer = null;
-      // One octave higher than sub-bass so phone speakers reproduce it clearly!
-      const BASS_SEQ = [110, 110, 130.81, 110, 146.83, 130.81, 98, 98];
-      const ARP_SEQ = [440, 523.25, 659.25, 783.99, 659.25, 523.25, 587.33, 783.99];
+      // 4-bar dark synthwave chord roots: Dm -> Bb -> C -> A (with octave-up saw layer for phone speakers)
+      const BAR_ROOTS = [73.42, 58.27, 65.41, 55.00];
+      const BAR_PADS = [
+        [146.83, 174.61, 220.00], // Dm
+        [116.54, 146.83, 174.61], // Bb
+        [130.81, 164.81, 196.00], // C
+        [110.00, 130.81, 164.81]  // Am
+      ];
+      // Sparse dark stab hits on select 16th steps (no relentless beep-boop arp!)
+      const PLUCK_MAP = {
+        0: 293.66, 6: 349.23, 10: 440.00,
+        16: 233.08, 22: 293.66, 26: 349.23,
+        32: 261.63, 38: 329.63, 42: 392.00,
+        48: 220.00, 54: 261.63, 58: 329.63, 62: 293.66
+      };
       let noiseBuf = null;
+      let snareBuf = null;
 
       function setPlaybackSession() {
         try {
@@ -1090,18 +1107,23 @@
             if (!AC) return null;
             audioCtx = new AC();
             const comp = audioCtx.createDynamicsCompressor();
-            comp.threshold.setValueAtTime(-16, audioCtx.currentTime);
-            comp.knee.setValueAtTime(18, audioCtx.currentTime);
-            comp.ratio.setValueAtTime(4, audioCtx.currentTime);
+            comp.threshold.setValueAtTime(-14, audioCtx.currentTime);
+            comp.knee.setValueAtTime(16, audioCtx.currentTime);
+            comp.ratio.setValueAtTime(4.5, audioCtx.currentTime);
             masterGain = audioCtx.createGain();
-            masterGain.gain.setValueAtTime(1.15, audioCtx.currentTime);
+            masterGain.gain.setValueAtTime(1.1, audioCtx.currentTime);
             masterGain.connect(comp);
             comp.connect(audioCtx.destination);
-            // Tiny noise burst buffer for crisp hi-hat rhythm tick
-            const nLen = Math.floor(audioCtx.sampleRate * 0.045);
-            noiseBuf = audioCtx.createBuffer(1, nLen, audioCtx.sampleRate);
-            const nd = noiseBuf.getChannelData(0);
-            for (let i = 0; i < nLen; i++) nd[i] = (Math.random() * 2 - 1) * (1 - i / nLen);
+            // Closed hat noise buffer
+            const hLen = Math.floor(audioCtx.sampleRate * 0.045);
+            noiseBuf = audioCtx.createBuffer(1, hLen, audioCtx.sampleRate);
+            const hd = noiseBuf.getChannelData(0);
+            for (let i = 0; i < hLen; i++) hd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / hLen, 2.2);
+            // Tight snare/clap noise buffer
+            const sLen = Math.floor(audioCtx.sampleRate * 0.13);
+            snareBuf = audioCtx.createBuffer(1, sLen, audioCtx.sampleRate);
+            const sd = snareBuf.getChannelData(0);
+            for (let i = 0; i < sLen; i++) sd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / sLen, 1.8);
           }
           if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
           if (!audioUnlocked && audioCtx.createBuffer) {
@@ -1116,78 +1138,156 @@
         return audioCtx;
       }
       const getAudioOut = () => masterGain || (audioCtx ? audioCtx.destination : null);
-      // Unlock Web Audio cleanly on first user gesture (crucial on iOS Safari!)
       ['touchstart', 'touchend', 'pointerdown', 'click'].forEach(ev => {
         window.addEventListener(ev, () => { if (!muted && (!audioCtx || audioCtx.state !== 'running')) ensureAudio(); }, { passive: true });
       });
 
       function tickMusic() {
-        if (muted || mode !== 'playing' || !audioCtx || audioCtx.state !== 'running') return;
+        if (muted || musicMuted || mode !== 'playing' || !audioCtx || audioCtx.state !== 'running') return;
         const now = performance.now();
         if (now < musicNextMs) return;
-        const bpm = phaseIndex === 3 ? 148 : phaseIndex === 2 ? 134 : phaseIndex === 1 ? 120 : 108;
-        const stepMs = (60000 / bpm) * 0.5;
+        const bpm = phaseIndex === 3 ? 136 : phaseIndex === 2 ? 128 : phaseIndex === 1 ? 122 : 116;
+        const stepMs = (60000 / bpm) * 0.25; // 16th-note grid
         musicNextMs = now + stepMs;
         const out = getAudioOut();
         if (!out) return;
         try {
           const t = audioCtx.currentTime;
-          const idx = musicStep % 8;
-          const bassF = BASS_SEQ[idx] * (phaseIndex >= 2 ? 1.122 : 1);
-          // Punchy phone-audible synth bass pulse
-          if (idx % 2 === 0 || phaseIndex >= 2) {
-            const bo = audioCtx.createOscillator(), bg = audioCtx.createGain();
-            bo.type = phaseIndex >= 2 ? 'sawtooth' : 'triangle';
-            bo.frequency.setValueAtTime(bassF, t);
-            const bf = audioCtx.createBiquadFilter();
-            bf.type = 'lowpass'; bf.frequency.setValueAtTime(phaseIndex >= 2 ? 950 : 620, t);
-            bg.gain.setValueAtTime(0.0001, t);
-            bg.gain.linearRampToValueAtTime(phaseIndex >= 2 ? 0.11 : 0.085, t + 0.01);
-            bg.gain.exponentialRampToValueAtTime(0.0001, t + Math.min(0.24, stepMs / 1000 * 0.92));
-            bo.connect(bf); bf.connect(bg); bg.connect(out);
-            bo.start(t); bo.stop(t + 0.28);
+          const step = musicStep % 64;
+          const bar = Math.floor(step / 16);
+          const beatStep = step % 16;
+          const root = BAR_ROOTS[bar];
+
+          // 1. Punchy 4-on-the-floor electronic Kick (beats 0, 4, 8, 12)
+          if (beatStep % 4 === 0) {
+            const ko = audioCtx.createOscillator(), kg = audioCtx.createGain();
+            ko.type = 'sine';
+            ko.frequency.setValueAtTime(phaseIndex >= 2 ? 155 : 138, t);
+            ko.frequency.exponentialRampToValueAtTime(44, t + 0.11);
+            kg.gain.setValueAtTime(0.0001, t);
+            kg.gain.linearRampToValueAtTime(phaseIndex >= 1 ? 0.26 : 0.21, t + 0.004);
+            kg.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+            ko.connect(kg); kg.connect(out);
+            ko.start(t); ko.stop(t + 0.2);
           }
-          // Bright orbital arpeggio
-          const ao = audioCtx.createOscillator(), ag = audioCtx.createGain();
-          ao.type = 'triangle';
-          const arpF = ARP_SEQ[(musicStep + (phaseIndex * 2)) % 8] * (phaseIndex === 3 ? 1.122 : 1);
-          ao.frequency.setValueAtTime(arpF, t);
-          ag.gain.setValueAtTime(0.0001, t);
-          ag.gain.linearRampToValueAtTime(phaseIndex >= 1 ? 0.048 : 0.036, t + 0.008);
-          ag.gain.exponentialRampToValueAtTime(0.0001, t + Math.min(0.18, stepMs / 1000 * 0.78));
-          ao.connect(ag); ag.connect(out);
-          ao.start(t); ao.stop(t + 0.22);
-          // Crisp soft hi-hat tick on off-beats
-          if (noiseBuf && (idx % 2 === 1 || phaseIndex >= 1)) {
+
+          // 2. Atmospheric detuned dual-saw Pad swell once per bar (dark space glue!)
+          if (beatStep === 0) {
+            const barDur = (stepMs * 16) / 1000;
+            const chord = BAR_PADS[bar];
+            const pf = audioCtx.createBiquadFilter();
+            pf.type = 'lowpass';
+            pf.frequency.setValueAtTime(phaseIndex >= 2 ? 640 : 420, t);
+            pf.frequency.linearRampToValueAtTime(phaseIndex >= 2 ? 920 : 580, t + barDur * 0.55);
+            pf.Q.setValueAtTime(1.4, t);
+            const pg = audioCtx.createGain();
+            pg.gain.setValueAtTime(0.0001, t);
+            pg.gain.linearRampToValueAtTime(0.036, t + 0.28);
+            pg.gain.setValueAtTime(0.03, t + barDur * 0.72);
+            pg.gain.exponentialRampToValueAtTime(0.0001, t + barDur * 0.98);
+            pf.connect(pg); pg.connect(out);
+            chord.forEach((f, ci) => {
+              const o = audioCtx.createOscillator();
+              o.type = 'sawtooth';
+              o.frequency.setValueAtTime(f, t);
+              o.detune.setValueAtTime(ci === 1 ? 7 : ci === 2 ? -7 : 0, t);
+              o.connect(pf);
+              o.start(t); o.stop(t + barDur);
+            });
+          }
+
+          // 3. Dark rolling synthwave bass (8th notes in Ignition, 16th pulse in Contract+)
+          const playBass = (phaseIndex >= 1) ? (beatStep % 2 === 0 || beatStep % 4 === 3) : (beatStep % 2 === 0);
+          if (playBass) {
+            const isKick = beatStep % 4 === 0;
+            const bo = audioCtx.createOscillator();
+            const bo2 = audioCtx.createOscillator();
+            const bf = audioCtx.createBiquadFilter();
+            const bg = audioCtx.createGain();
+            // Octave-up saw layer ensures bass cuts cleanly through phone speakers!
+            bo.type = 'sawtooth'; bo.frequency.setValueAtTime(root * 2, t);
+            bo2.type = 'triangle'; bo2.frequency.setValueAtTime(root, t);
+            bf.type = 'lowpass';
+            bf.frequency.setValueAtTime(phaseIndex >= 3 ? 860 : phaseIndex >= 2 ? 680 : 480, t);
+            bf.frequency.exponentialRampToValueAtTime(190, t + 0.14);
+            bf.Q.setValueAtTime(3.2, t);
+            // Sidechain dip right on the kick beat for real groove!
+            const peak = isKick ? 0.048 : (phaseIndex >= 2 ? 0.095 : 0.075);
+            bg.gain.setValueAtTime(0.0001, t);
+            bg.gain.linearRampToValueAtTime(peak, t + 0.006);
+            bg.gain.exponentialRampToValueAtTime(0.0001, t + Math.min(0.16, (stepMs * 1.9) / 1000));
+            bo.connect(bf); bo2.connect(bf); bf.connect(bg); bg.connect(out);
+            bo.start(t); bo2.start(t); bo.stop(t + 0.19); bo2.stop(t + 0.19);
+          }
+
+          // 4. Crisp minimal hi-hat groove
+          if (noiseBuf && (beatStep % 4 === 2 || (phaseIndex >= 2 && beatStep % 2 === 1))) {
             const ns = audioCtx.createBufferSource(), hf = audioCtx.createBiquadFilter(), hg = audioCtx.createGain();
             ns.buffer = noiseBuf;
-            hf.type = 'highpass'; hf.frequency.setValueAtTime(5200, t);
-            hg.gain.setValueAtTime(phaseIndex >= 2 ? 0.042 : 0.025, t);
-            hg.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
+            hf.type = 'highpass'; hf.frequency.setValueAtTime(beatStep % 4 === 2 ? 6800 : 8800, t);
+            const hVol = beatStep % 4 === 2 ? (phaseIndex >= 1 ? 0.055 : 0.036) : 0.022;
+            hg.gain.setValueAtTime(hVol, t);
+            hg.gain.exponentialRampToValueAtTime(0.0001, t + 0.042);
             ns.connect(hf); hf.connect(hg); hg.connect(out);
             ns.start(t);
           }
-          musicStep++;
+
+          // 5. Tight dark snare backbeat (beats 4 & 12 from Contract onward)
+          if (snareBuf && phaseIndex >= 1 && (beatStep === 4 || beatStep === 12)) {
+            const sn = audioCtx.createBufferSource(), sf = audioCtx.createBiquadFilter(), sg = audioCtx.createGain();
+            sn.buffer = snareBuf;
+            sf.type = 'bandpass'; sf.frequency.setValueAtTime(1900, t); sf.Q.setValueAtTime(0.9, t);
+            sg.gain.setValueAtTime(phaseIndex >= 2 ? 0.095 : 0.065, t);
+            sg.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+            sn.connect(sf); sf.connect(sg); sg.connect(out);
+            sn.start(t);
+          }
+
+          // 6. Sparse dark filtered synth stab (atmospheric, never childish!)
+          const pluckF = PLUCK_MAP[step];
+          if (pluckF && (phaseIndex >= 1 || beatStep === 0 || beatStep === 10)) {
+            const po = audioCtx.createOscillator(), pf = audioCtx.createBiquadFilter(), pg = audioCtx.createGain();
+            po.type = 'sawtooth';
+            po.frequency.setValueAtTime(pluckF, t);
+            pf.type = 'lowpass';
+            pf.frequency.setValueAtTime(1900, t);
+            pf.frequency.exponentialRampToValueAtTime(340, t + 0.24);
+            pf.Q.setValueAtTime(2.6, t);
+            pg.gain.setValueAtTime(0.0001, t);
+            pg.gain.linearRampToValueAtTime(0.042, t + 0.006);
+            pg.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+            po.connect(pf); pf.connect(pg); pg.connect(out);
+            po.start(t); po.stop(t + 0.3);
+          }
+
+          musicStep = (musicStep + 1) % 64;
         } catch {}
       }
       function startMusicLoop() {
         ensureAudio();
         if (musicTimer !== null) return;
-        try { musicTimer = setInterval(tickMusic, 40); } catch {}
+        try { musicTimer = setInterval(tickMusic, 28); } catch {}
       }
       function updateMuteUI() {
         muteIcon.textContent = muted ? '🔇' : '🔊';
         startMuteBtn.textContent = muted ? '🔇 Off' : '🔊 On';
+        if (pauseMusicBtn) pauseMusicBtn.textContent = musicMuted ? '♫ Music: Off' : '♫ Music: On';
       }
       updateMuteUI();
       function toggleMute() {
         muted = !muted;
         storageSet('living_rifts_muted', muted ? '1' : '0');
         updateMuteUI();
-        if (!muted) { ensureAudio(); tone(523.25, 783.99, 0.14, 'triangle', 0.14, 0, true); }
+        if (!muted) { ensureAudio(); tone(293.66, 440, 0.14, 'sawtooth', 0.09, 0, true, 1200); }
       }
+      function toggleMusic() {
+        musicMuted = !musicMuted;
+        storageSet('living_rifts_music_muted', musicMuted ? '1' : '0');
+        updateMuteUI();
+      }
+      if (pauseMusicBtn) pauseMusicBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleMusic(); });
 
-      function tone(f1, f2, dur, type = 'sine', vol = 0.12, delay = 0, forceMenu = false) {
+      function tone(f1, f2, dur, type = 'sine', vol = 0.12, delay = 0, forceMenu = false, cutoff = 0) {
         const ac = ensureAudio();
         if (!ac || (!forceMenu && mode === 'menu')) return;
         const out = getAudioOut();
@@ -1198,9 +1298,16 @@
           osc.type = type; osc.frequency.setValueAtTime(f1, t);
           if (f2 !== f1) osc.frequency.exponentialRampToValueAtTime(Math.max(30, f2), t + dur);
           gain.gain.setValueAtTime(0.0001, t);
-          gain.gain.linearRampToValueAtTime(vol, t + 0.01);
+          gain.gain.linearRampToValueAtTime(vol, t + 0.008);
           gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-          osc.connect(gain); gain.connect(out);
+          if (cutoff > 0) {
+            const flt = ac.createBiquadFilter();
+            flt.type = 'lowpass'; flt.frequency.setValueAtTime(cutoff, t);
+            osc.connect(flt); flt.connect(gain);
+          } else {
+            osc.connect(gain);
+          }
+          gain.connect(out);
           osc.start(t); osc.stop(t + dur + 0.03);
         } catch {}
       }
@@ -1209,22 +1316,22 @@
         orbStreak = now - lastOrbSfx < 450 ? Math.min(orbStreak + 1, NOTES.length - 1) : 0;
         lastOrbSfx = now;
         const f = NOTES[orbStreak] * (big ? 1.25 : 1);
-        tone(f, f * 1.18, 0.09, 'triangle', big ? 0.12 : 0.075);
+        tone(f, f * 1.06, 0.075, 'sine', big ? 0.11 : 0.068);
       };
-      const sfxRift = (el) => { const b = el === 'cryo' ? 350 : el === 'volt' ? 270 : el === 'solar' ? 220 : 150; tone(b * 1.6, b * 0.72, 0.32, 'triangle', 0.19); tone(b * 3, b * 4.4, 0.28, 'sine', 0.12, 0.04); };
-      const sfxZap = () => tone(920, 280, 0.09, 'sawtooth', 0.075);
-      const sfxShoot = () => tone(620, 260, 0.08, 'triangle', 0.065);
-      const sfxHit = () => { tone(210, 68, 0.24, 'sawtooth', 0.2); tone(420, 110, 0.18, 'triangle', 0.13, 0.02); };
-      const sfxBounce = () => tone(165, 290, 0.13, 'sine', 0.12);
-      const sfxSlice = () => { tone(680, 170, 0.16, 'sawtooth', 0.14); tone(980, 1380, 0.15, 'triangle', 0.11, 0.02); };
-      const sfxPowerup = () => { tone(523, 659, 0.09, 'triangle', 0.13, 0); tone(659, 784, 0.09, 'triangle', 0.13, 0.06); tone(784, 1046, 0.22, 'sine', 0.16, 0.12); };
-      const sfxLevelUp = () => { tone(440, 554, 0.12, 'triangle', 0.15, 0); tone(554, 659, 0.12, 'triangle', 0.15, 0.08); tone(659, 880, 0.28, 'sine', 0.18, 0.16); };
-      const sfxBoom = (att = 1) => { tone(160, 48, 0.42, 'sawtooth', 0.18 * att); tone(280, 68, 0.36, 'triangle', 0.14 * att, 0.02); };
-      const sfxDash = () => tone(260, 680, 0.12, 'triangle', 0.11);
-      const sfxSnapDash = () => { tone(360, 920, 0.13, 'triangle', 0.15); tone(190, 95, 0.11, 'sine', 0.12); haptic(18); };
-      const sfxCannon = (big = false) => tone(big ? 820 : 680, big ? 210 : 260, 0.085, 'triangle', big ? 0.11 : 0.075);
-      const sfxPhaseHorn = () => { tone(240, 180, 0.45, 'sawtooth', 0.15); tone(360, 240, 0.55, 'triangle', 0.13, 0.12); };
-      const sfxVictory = () => { tone(523, 523, 0.16, 'triangle', 0.18, 0); tone(659, 659, 0.16, 'triangle', 0.18, 0.14); tone(784, 784, 0.16, 'triangle', 0.18, 0.28); tone(1046, 1046, 0.5, 'sine', 0.22, 0.42); haptic([30, 40, 30, 40, 80]); };
+      const sfxRift = (el) => { const b = el === 'cryo' ? 293 : el === 'volt' ? 220 : el === 'solar' ? 185 : 120; tone(b * 1.4, b * 0.6, 0.34, 'sawtooth', 0.16, 0, false, 950); tone(b * 2, b * 3, 0.28, 'sine', 0.1, 0.03); };
+      const sfxZap = () => tone(780, 210, 0.08, 'sawtooth', 0.07, 0, false, 2200);
+      const sfxShoot = () => tone(520, 190, 0.075, 'sawtooth', 0.065, 0, false, 1800);
+      const sfxHit = () => { tone(190, 56, 0.24, 'sawtooth', 0.22, 0, false, 900); tone(320, 75, 0.16, 'triangle', 0.12, 0.02); };
+      const sfxBounce = () => tone(155, 250, 0.12, 'sine', 0.11);
+      const sfxSlice = () => { tone(620, 145, 0.16, 'sawtooth', 0.14, 0, false, 2000); tone(920, 1280, 0.12, 'sine', 0.09, 0.02); };
+      const sfxPowerup = () => { tone(293.66, 293.66, 0.09, 'sawtooth', 0.1, 0, false, 1400); tone(440, 440, 0.1, 'sawtooth', 0.11, 0.06, false, 1600); tone(587.33, 587.33, 0.24, 'sine', 0.14, 0.12); };
+      const sfxLevelUp = () => { tone(293.66, 440, 0.14, 'sawtooth', 0.11, 0, false, 1500); tone(440, 587.33, 0.16, 'sawtooth', 0.12, 0.08, false, 1800); tone(587.33, 880, 0.28, 'sine', 0.14, 0.16); };
+      const sfxBoom = (att = 1) => { tone(140, 42, 0.44, 'sawtooth', 0.2 * att, 0, false, 680); tone(240, 58, 0.36, 'triangle', 0.14 * att, 0.02); };
+      const sfxDash = () => tone(190, 520, 0.12, 'sawtooth', 0.09, 0, false, 1400);
+      const sfxSnapDash = () => { tone(260, 740, 0.13, 'sawtooth', 0.13, 0, false, 1800); tone(165, 72, 0.12, 'sine', 0.13); haptic(18); };
+      const sfxCannon = (big = false) => tone(big ? 740 : 620, big ? 175 : 210, 0.08, 'sawtooth', big ? 0.1 : 0.068, 0, false, 2100);
+      const sfxPhaseHorn = () => { tone(146.83, 110, 0.55, 'sawtooth', 0.17, 0, false, 780); tone(220, 146.83, 0.65, 'sawtooth', 0.12, 0.08, false, 920); };
+      const sfxVictory = () => { tone(293.66, 293.66, 0.18, 'sawtooth', 0.14, 0, false, 1500); tone(440, 440, 0.18, 'sawtooth', 0.15, 0.14, false, 1700); tone(587.33, 587.33, 0.22, 'sawtooth', 0.16, 0.28, false, 2000); tone(880, 880, 0.55, 'sine', 0.18, 0.42); haptic([30, 40, 30, 40, 80]); };
 
       // ============================================================
       // Math Helpers
@@ -3718,8 +3825,9 @@
         playerNameInput.blur();
         ensureAudio();
         startMusicLoop();
+        musicStep = 0;
         musicNextMs = 0;
-        if (!muted) { tone(440, 587.33, 0.12, 'triangle', 0.15, 0, true); tone(587.33, 880, 0.18, 'triangle', 0.16, 0.09, true); }
+        if (!muted) { tone(146.83, 293.66, 0.22, 'sawtooth', 0.11, 0, true, 1100); tone(293.66, 440, 0.24, 'sine', 0.08, 0.08, true); }
         if (!unlockedSkins.has(SHIP_SKINS[selectedSkinIdx].id)) {
           selectedSkinIdx = lastUnlockedSkinIdx;
           updateSkinUI();
