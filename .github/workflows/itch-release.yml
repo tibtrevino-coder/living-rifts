@@ -1,0 +1,75 @@
+name: Build and release to itch.io
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Upload to itch.io (otherwise only create a ZIP for review)'
+        type: boolean
+        default: false
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: itch-release
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Package browser build
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist/assets
+          cp index.html manifest.json sw.js dist/
+          for f in tailwindcss.min.js peerjs.min.js og-card.jpg icon-192.png icon-512.png apple-touch-icon.png favicon-64.png; do
+            test -s "assets/$f"
+            cp "assets/$f" dist/assets/
+          done
+          (cd dist && zip -qr ../living-rifts-html.zip .)
+          unzip -t living-rifts-html.zip
+      - name: Save browser build
+        uses: actions/upload-artifact@v4
+        with:
+          name: living-rifts-html
+          path: living-rifts-html.zip
+          if-no-files-found: error
+  publish:
+    if: inputs.publish && github.ref == 'refs/heads/main'
+    needs: package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: living-rifts-html
+      - name: Install official Butler
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 'https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default' -o "$RUNNER_TEMP/butler.zip"
+          unzip -q "$RUNNER_TEMP/butler.zip" -d "$RUNNER_TEMP/butler"
+          chmod +x "$RUNNER_TEMP/butler/butler"
+          "$RUNNER_TEMP/butler/butler" -V
+      - name: Upload browser build
+        shell: bash
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+          ITCH_TARGET: ${{ vars.ITCH_TARGET }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$BUTLER_API_KEY" ]]; then
+            echo "::error::Configure BUTLER_API_KEY in repository Actions secrets."
+            exit 1
+          fi
+          if [[ ! "$ITCH_TARGET" =~ ^[a-z0-9_-]+/[a-z0-9_-]+$ ]]; then
+            echo "::error::Set ITCH_TARGET to the verified itch.io profile subdomain/project slug."
+            exit 1
+          fi
+          "$RUNNER_TEMP/butler/butler" push living-rifts-html.zip "$ITCH_TARGET:html" --userversion "$GITHUB_SHA"
