@@ -663,27 +663,27 @@
   </div>
 
   <!-- Play With Friends (Zero-Setup P2P Room Lobby) -->
-  <div id="multiplayerOverlay" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-[#030914]/86 overflow-y-auto">
+  <div id="multiplayerOverlay" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto" style="background:rgba(3,9,20,0.88);">
     <div class="hud-plate rounded-3xl p-4 sm:p-5 max-w-md w-full my-auto border-amber-300/40">
       <div class="flex items-center justify-between gap-2 mb-3">
         <div>
           <div class="text-[10px] font-black uppercase tracking-[0.2em] text-amber-300">Live Friend Room</div>
           <h2 class="text-xl sm:text-2xl font-black text-white leading-tight">Play Together</h2>
         </div>
-        <button id="closeMpBtn" type="button" aria-label="Close lobby" class="hud-pill w-9 h-9 rounded-full text-sm font-black text-cyan-200 hover:text-white cursor-pointer">✕</button>
+        <button id="closeMpBtn" type="button" aria-label="Close lobby" class="hud-pill w-9 h-9 rounded-full text-sm font-black text-cyan-200 hover:text-white cursor-pointer" style="touch-action:manipulation;">✕</button>
       </div>
 
       <!-- Entry View: Create or Join -->
       <div id="mpEntryView" class="space-y-3">
-        <button id="createRoomBtn" type="button" class="play-cta w-full rounded-2xl py-3 text-sm font-black uppercase tracking-widest cursor-pointer">
+        <button id="createRoomBtn" type="button" class="play-cta w-full rounded-2xl py-3 text-sm font-black uppercase tracking-widest cursor-pointer" style="touch-action:manipulation;">
           ✦ Create Room
         </button>
         <div class="flex items-center gap-2 text-[10px] uppercase tracking-widest text-cyan-100/50">
           <span class="flex-1 h-px bg-cyan-200/15"></span><span>Or Join Code</span><span class="flex-1 h-px bg-cyan-200/15"></span>
         </div>
         <div class="flex gap-2">
-          <input id="joinCodeInput" type="text" maxlength="6" placeholder="ROOM CODE" class="selectable hud-plate rounded-xl px-3 py-2.5 text-sm font-black uppercase tracking-[0.2em] text-center text-white placeholder:text-cyan-100/35 focus:outline-none focus:border-amber-300 flex-1" />
-          <button id="joinRoomBtn" type="button" class="rounded-xl px-5 py-2.5 text-xs font-black uppercase tracking-wider bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/55 text-amber-200 cursor-pointer shrink-0">Join</button>
+          <input id="joinCodeInput" type="text" maxlength="80" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="ROOM CODE" class="selectable hud-plate rounded-xl px-3 py-2.5 text-sm font-black uppercase tracking-[0.2em] text-center text-white placeholder:text-cyan-100/35 focus:outline-none focus:border-amber-300 flex-1" />
+          <button id="joinRoomBtn" type="button" class="rounded-xl px-5 py-2.5 text-xs font-black uppercase tracking-wider bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/55 text-amber-200 cursor-pointer shrink-0" style="touch-action:manipulation;">Join</button>
         </div>
         <div class="text-[10px] text-cyan-100/60 leading-snug text-center">
           Direct peer-to-peer rooms (no account needed). AI bots fill empty slots up to 10 pilots!
@@ -5857,21 +5857,42 @@
         mpStatusEl.textContent = msg;
         mpStatusEl.style.color = color;
       }
+      let mpHelloTimer = 0;
+      let mpConnectTimeout = 0;
+      function clearMpTimers() {
+        if (mpHelloTimer) { clearInterval(mpHelloTimer); mpHelloTimer = 0; }
+        if (mpConnectTimeout) { clearTimeout(mpConnectTimeout); mpConnectTimeout = 0; }
+      }
+      function resetMpButtons() {
+        if (createRoomBtn) { createRoomBtn.disabled = false; createRoomBtn.textContent = '✦ Create Room'; }
+        if (joinRoomBtn) { joinRoomBtn.disabled = false; joinRoomBtn.textContent = 'Join'; }
+      }
+      function loadScriptUrl(src) {
+        return new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = src;
+          s.async = true;
+          s.onload = () => resolve();
+          s.onerror = () => { s.remove(); reject(new Error(`Failed to load ${src}`)); };
+          document.head.appendChild(s);
+        });
+      }
       function loadPeerJS() {
         if (window.Peer) return Promise.resolve();
         if (peerJsPromise) return peerJsPromise;
-        peerJsPromise = new Promise((resolve, reject) => {
-          const s = document.createElement('script');
-          s.src = './assets/peerjs.min.js';
-          s.async = true;
-          s.onload = () => resolve();
-          s.onerror = () => {
+        peerJsPromise = loadScriptUrl('./assets/peerjs.min.js')
+          .catch(() => loadScriptUrl('https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'))
+          .catch(() => {
             peerJsPromise = null;
-            reject(new Error('Multiplayer module unavailable offline'));
-          };
-          document.head.appendChild(s);
-        });
+            throw new Error('Could not load multiplayer module. Check internet connection.');
+          });
         return peerJsPromise;
+      }
+      function extractRoomCode(raw) {
+        const s = String(raw || '').trim();
+        const m = s.match(/[?&]room=([A-Za-z0-9]{4,6})/i);
+        if (m) return m[1].toUpperCase();
+        return s.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
       }
       function genRoomCode() {
         const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -5932,6 +5953,7 @@
         }
       }
       function destroyPeer() {
+        clearMpTimers();
         try { if (netHostConn) netHostConn.close(); } catch {}
         for (const g of netGuests.values()) { try { g.conn.close(); } catch {} }
         netGuests.clear();
@@ -5940,29 +5962,48 @@
       }
       function leaveRoom() {
         destroyPeer();
+        resetMpButtons();
         mpLobbyView.classList.add('hidden');
         mpEntryView.classList.remove('hidden');
         mpStartBtn.classList.add('hidden');
+        if (mpHostSettingsEl) mpHostSettingsEl.classList.add('hidden');
         mpGuestWaitEl.classList.add('hidden');
         mpStatusEl.textContent = '';
       }
       function makePeerConfig() {
         return {
           debug: 0,
-          config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] }
+          config: {
+            iceServers: [
+              { urls: 'stun:stun.l.google.com:19302' },
+              { urls: 'stun:stun1.l.google.com:19302' },
+              { urls: 'stun:stun.cloudflare.com:3478' }
+            ]
+          }
         };
       }
       async function createRoom() {
         ensureAudio();
+        joinCodeInput.blur();
         leaveRoom();
-        mpSetStatus('Creating live room…');
-        try { await loadPeerJS(); } catch (err) { mpSetStatus(err.message, '#fb7185'); return; }
+        if (createRoomBtn) { createRoomBtn.disabled = true; createRoomBtn.textContent = 'Creating…'; }
+        mpSetStatus('Creating live room…', '#a5f3fc');
+        try { await loadPeerJS(); } catch (err) { resetMpButtons(); mpSetStatus(err.message, '#fb7185'); return; }
         const code = genRoomCode();
         const peerId = `livingrifts-v1-${code}`;
         try {
           netPeer = new window.Peer(peerId, makePeerConfig());
-        } catch { mpSetStatus('WebRTC unavailable on this browser.', '#fb7185'); return; }
+        } catch { resetMpButtons(); mpSetStatus('WebRTC unavailable on this browser.', '#fb7185'); return; }
+        mpConnectTimeout = setTimeout(() => {
+          if (netRole !== 'host') {
+            destroyPeer();
+            resetMpButtons();
+            mpSetStatus('Room server timed out. Check internet & tap Create Room again.', '#fb7185');
+          }
+        }, 12000);
         netPeer.on('open', () => {
+          clearMpTimers();
+          resetMpButtons();
           netRole = 'host';
           netRoomCode = code;
           mpRoomCodeEl.textContent = code;
@@ -5973,20 +6014,34 @@
           if (mpDiffSelect) mpDiffSelect.value = selectedDiffId;
           mpGuestWaitEl.classList.add('hidden');
           broadcastLobby();
-          mpSetStatus('Share link or code with friends!', '#34d399');
+          mpSetStatus('Room open! Share link or code with friends.', '#34d399');
+        });
+        netPeer.on('disconnected', () => {
+          if (netPeer && !netPeer.destroyed && netRole === 'host') {
+            try { netPeer.reconnect(); } catch {}
+          }
         });
         netPeer.on('connection', (conn) => {
           if (netGuests.size >= 5) { try { conn.close(); } catch {} return; }
+          const addOrUpdateGuest = (name, skinId) => {
+            const existing = netGuests.get(conn.peer);
+            netGuests.set(conn.peer, {
+              conn,
+              name: String(name || (existing ? existing.name : 'Friend')).slice(0, 14),
+              skinId: String(skinId || (existing ? existing.skinId : 'solaris')),
+              runnerId: existing ? existing.runnerId : -1,
+              input: existing ? existing.input : { a: null, d: false, f: false, tap: false }
+            });
+            broadcastLobby();
+            mpSetStatus(`${netGuests.size} friend(s) connected!`, '#34d399');
+          };
+          conn.on('open', () => {
+            addOrUpdateGuest('Joining…', 'solaris');
+          });
           conn.on('data', (msg) => {
             if (!msg || typeof msg !== 'object') return;
             if (msg.t === 'hello') {
-              netGuests.set(conn.peer, {
-                conn, name: String(msg.name || 'Friend').slice(0, 14),
-                skinId: String(msg.skinId || 'solaris'),
-                runnerId: -1, input: { a: null, d: false, f: false, tap: false }
-              });
-              broadcastLobby();
-              mpSetStatus(`${netGuests.size} friend(s) connected!`, '#34d399');
+              addOrUpdateGuest(msg.name || 'Friend', msg.skinId || 'solaris');
             } else if (msg.t === 'in') {
               const g = netGuests.get(conn.peer);
               if (g) {
@@ -6001,26 +6056,60 @@
           conn.on('close', () => {
             netGuests.delete(conn.peer);
             broadcastLobby();
+            if (mode !== 'playing') mpSetStatus(netGuests.size ? `${netGuests.size} friend(s) connected!` : 'Friend left. Waiting for players…', '#fbbf24');
+          });
+          conn.on('error', () => {
+            mpSetStatus('A friend connection dropped — ask them to rejoin.', '#fb7185');
           });
         });
         netPeer.on('error', (err) => {
-          mpSetStatus(`Connection issue: ${err && err.type ? err.type : 'retry'}`, '#fb7185');
+          clearMpTimers();
+          resetMpButtons();
+          const t = err && err.type ? err.type : '';
+          if (t === 'unavailable-id') {
+            mpSetStatus('Code taken — retrying…', '#fbbf24');
+            setTimeout(() => createRoom(), 250);
+          } else {
+            mpSetStatus(`Room error (${t || 'network'}). Check connection & retry.`, '#fb7185');
+          }
         });
       }
       async function joinRoom(rawCode) {
         ensureAudio();
-        const code = String(rawCode || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
-        if (code.length < 4) { mpSetStatus('Enter a valid 4-letter room code.', '#fbbf24'); return; }
+        joinCodeInput.blur();
+        const code = extractRoomCode(rawCode);
+        if (code.length < 4) { mpSetStatus('Enter a valid 4-letter room code (e.g. ABCD).', '#fbbf24'); return; }
+        joinCodeInput.value = code;
         leaveRoom();
-        mpSetStatus(`Joining room ${code}…`);
-        try { await loadPeerJS(); } catch (err) { mpSetStatus(err.message, '#fb7185'); return; }
+        if (joinRoomBtn) { joinRoomBtn.disabled = true; joinRoomBtn.textContent = 'Joining…'; }
+        mpSetStatus(`Connecting to room ${code}…`, '#a5f3fc');
+        try { await loadPeerJS(); } catch (err) { resetMpButtons(); mpSetStatus(err.message, '#fb7185'); return; }
+        let opened = false;
+        let gotLobby = false;
         try {
           netPeer = new window.Peer(undefined, makePeerConfig());
-        } catch { mpSetStatus('WebRTC unavailable on this browser.', '#fb7185'); return; }
+        } catch { resetMpButtons(); mpSetStatus('WebRTC unavailable on this browser.', '#fb7185'); return; }
+        mpConnectTimeout = setTimeout(() => {
+          if (!opened) {
+            destroyPeer();
+            resetMpButtons();
+            mpSetStatus(`Timed out reaching ${code}. Keep Host app open — or try turning Wi-Fi off / Private Relay off.`, '#fb7185');
+          }
+        }, 12000);
         netPeer.on('open', () => {
-          const conn = netPeer.connect(`livingrifts-v1-${code}`, { reliable: false });
+          mpSetStatus(`Handshaking with room ${code}…`, '#a5f3fc');
+          const conn = netPeer.connect(`livingrifts-v1-${code}`, { reliable: true, serialization: 'json' });
           netHostConn = conn;
+          const sendHello = () => {
+            if (!conn.open) return;
+            const mySkin = SHIP_SKINS[unlockedSkins.has(SHIP_SKINS[selectedSkinIdx].id) ? selectedSkinIdx : lastUnlockedSkinIdx];
+            const myName = (playerNameInput.value.trim() || 'Guest').slice(0, 14);
+            try { conn.send({ t: 'hello', name: myName, skinId: mySkin.id }); } catch {}
+          };
           conn.on('open', () => {
+            opened = true;
+            clearTimeout(mpConnectTimeout); mpConnectTimeout = 0;
+            resetMpButtons();
             netRole = 'guest';
             netRoomCode = code;
             mpRoomCodeEl.textContent = code;
@@ -6029,16 +6118,24 @@
             mpStartBtn.classList.add('hidden');
             if (mpHostSettingsEl) mpHostSettingsEl.classList.add('hidden');
             mpGuestWaitEl.classList.remove('hidden');
-            const mySkin = SHIP_SKINS[unlockedSkins.has(SHIP_SKINS[selectedSkinIdx].id) ? selectedSkinIdx : lastUnlockedSkinIdx];
-            const myName = (playerNameInput.value.trim() || 'Guest').slice(0, 14);
-            try { conn.send({ t: 'hello', name: myName, skinId: mySkin.id }); } catch {}
-            mpSetStatus('Connected! Waiting for host…', '#34d399');
+            sendHello();
+            let tries = 0;
+            mpHelloTimer = setInterval(() => {
+              if (gotLobby || !conn.open || tries >= 8) { clearInterval(mpHelloTimer); mpHelloTimer = 0; return; }
+              tries++;
+              sendHello();
+            }, 850);
+            mpSetStatus('Connected! Waiting for host to launch…', '#34d399');
           });
           conn.on('data', (msg) => {
             if (!msg || typeof msg !== 'object') return;
             if (msg.t === 'lobby') {
+              gotLobby = true;
+              if (mpHelloTimer) { clearInterval(mpHelloTimer); mpHelloTimer = 0; }
               renderMpRoster(msg.roster || []);
             } else if (msg.t === 'start') {
+              gotLobby = true;
+              if (mpHelloTimer) { clearInterval(mpHelloTimer); mpHelloTimer = 0; }
               myRunnerId = msg.runnerId;
               if (msg.diff && DIFFICULTIES.some(d => d.id === msg.diff)) { selectedDiffId = msg.diff; updateDifficultyUI(); }
               customStormMult = Number(msg.stormMult) || 1;
@@ -6054,14 +6151,28 @@
               }
             }
           });
+          conn.on('error', () => {
+            clearMpTimers();
+            resetMpButtons();
+            mpSetStatus(`Connection blocked reaching ${code}. Try cellular data or retry.`, '#fb7185');
+          });
           conn.on('close', () => {
+            clearMpTimers();
+            resetMpButtons();
             if (mode === 'playing' && netRole === 'guest') finishMatch(false, 'Host disconnected');
             mpSetStatus('Disconnected from host.', '#fb7185');
             netRole = 'solo';
           });
         });
-        netPeer.on('error', () => {
-          mpSetStatus(`Could not reach room ${code}. Check code & retry.`, '#fb7185');
+        netPeer.on('error', (err) => {
+          clearMpTimers();
+          resetMpButtons();
+          const t = err && err.type ? err.type : '';
+          if (t === 'peer-unavailable') {
+            mpSetStatus(`Room ${code} not found. Keep Host app open & double-check code.`, '#fb7185');
+          } else {
+            mpSetStatus(`Could not join ${code} (${t || 'network'}). Check connection & retry.`, '#fb7185');
+          }
         });
       }
       function shareRoomLink() {
@@ -6170,6 +6281,7 @@
               al: r.alive ? 1 : 0, sh: r.shields, msh: r.maxShields, os: r.overshield,
               s: Math.round(r.score), k: r.kills, rc: r.riftsCreated, lv: r.level, xp: Math.round(r.xp), xpn: r.xpNext,
               en: Math.round(r.energy), d: r.dashing ? 1 : 0, iv: r.invuln > 0 ? 1 : 0, bk: Math.round((r.bank || 0) * 100) / 100,
+              tl: r.trailId || 'classic',
               tr
             };
           }),
@@ -6178,7 +6290,7 @@
           ob: orbs.slice(0, 56).map(o => [Math.round(o.x), Math.round(o.y), o.color, Math.round(o.value)]),
           pk: pickups.slice(0, 14).map(p => [Math.round(p.x), Math.round(p.y), p.type, Math.round(p.r)]),
           pj: projectiles.slice(0, 36).map(p => [Math.round(p.x), Math.round(p.y), Math.round(p.vx), Math.round(p.vy), p.color, p.fromCannon ? 1 : 0]),
-          bs: boss ? [Math.round(boss.x), Math.round(boss.y), Math.round(boss.r), boss.hp, boss.maxHp] : null
+          bs: boss ? [Math.round(boss.x), Math.round(boss.y), Math.round(boss.r), boss.hp, boss.maxHp, boss.kind || 'anomaly', Math.round((boss.spin || 0) * 100) / 100, Math.round((boss.telegraph || 0) * 100) / 100, Math.round(boss.vx || 0), Math.round(boss.vy || 0)] : null
         };
         for (const g of netGuests.values()) {
           if (g.conn && g.conn.open) {
@@ -6195,7 +6307,7 @@
             const tr = [];
             for (let i = 0; i + 1 < d.tr.length; i += 2) tr.push({ x: d.tr[i], y: d.tr[i + 1] });
             return {
-              id: d.id, isPlayer: d.id === myRunnerId, name: d.n, skinId: d.sk,
+              id: d.id, isPlayer: d.id === myRunnerId, name: d.n, skinId: d.sk, trailId: d.tl || 'classic',
               color: d.c, softColor: d.sc, trim: d.tm, hullDark: d.hd, coreColor: d.cc,
               x: d.x, y: d.y, prevX: d.x, prevY: d.y, angle: d.a, prevAngle: d.a,
               vx: 0, vy: 0, alive: !!d.al, shields: d.sh, maxShields: d.msh || 3, overshield: d.os || 0,
@@ -6212,7 +6324,7 @@
         if (Array.isArray(s.ob)) orbs = s.ob.map(o => ({ x: o[0], y: o[1], color: o[2], value: o[3], r: o[3] > 20 ? 6.5 : 4.2, pulse: worldTime * 4 }));
         if (Array.isArray(s.pk)) pickups = s.pk.map(p => ({ x: p[0], y: p[1], type: p[2], r: p[3], pulse: worldTime * 3 }));
         if (Array.isArray(s.pj)) projectiles = s.pj.map(p => ({ x: p[0], y: p[1], vx: p[2], vy: p[3], color: p[4], fromCannon: !!p[5], pierce: false }));
-        boss = s.bs ? { x: s.bs[0], y: s.bs[1], r: s.bs[2], hp: s.bs[3], maxHp: s.bs[4], rot: worldTime * 1.6 } : null;
+        boss = s.bs ? { x: s.bs[0], y: s.bs[1], r: s.bs[2], hp: s.bs[3], maxHp: s.bs[4], kind: s.bs[5] || 'anomaly', spin: s.bs[6] || worldTime * 1.2, telegraph: s.bs[7] || 0, vx: s.bs[8] || 0, vy: s.bs[9] || 0, color: s.bs[5] === 'tempest' ? '#c084fc' : '#ff4f6d' } : null;
       }
       function updateGuestClient(dt) {
         if (bannerTimer > 0) {
@@ -6249,13 +6361,28 @@
         if (hudAccum >= 0.12) { hudAccum = 0; updateHUD(false); }
       }
 
-      friendsBtn.addEventListener('click', (e) => { e.stopPropagation(); openMpModal(); });
-      closeMpBtn.addEventListener('click', (e) => { e.stopPropagation(); closeMpModal(); });
-      createRoomBtn.addEventListener('click', (e) => { e.stopPropagation(); createRoom(); });
-      joinRoomBtn.addEventListener('click', (e) => { e.stopPropagation(); joinRoom(joinCodeInput.value); });
-      shareRoomBtn.addEventListener('click', (e) => { e.stopPropagation(); shareRoomLink(); });
-      mpStartBtn.addEventListener('click', (e) => { e.stopPropagation(); startMpHostMatch(); });
-      leaveRoomBtn.addEventListener('click', (e) => { e.stopPropagation(); leaveRoom(); });
+      function bindMpTap(el, fn) {
+        if (!el) return;
+        let lastTap = 0;
+        el.addEventListener('pointerdown', (e) => {
+          if (el.disabled) return;
+          e.stopPropagation(); e.preventDefault();
+          lastTap = performance.now();
+          fn();
+        });
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (el.disabled || performance.now() - lastTap < 450) return;
+          fn();
+        });
+      }
+      bindMpTap(friendsBtn, openMpModal);
+      bindMpTap(closeMpBtn, closeMpModal);
+      bindMpTap(createRoomBtn, createRoom);
+      bindMpTap(joinRoomBtn, () => joinRoom(joinCodeInput.value));
+      bindMpTap(shareRoomBtn, shareRoomLink);
+      bindMpTap(mpStartBtn, startMpHostMatch);
+      bindMpTap(leaveRoomBtn, leaveRoom);
 
       // Auto-open room lobby if arriving from a friend's invite link (?room=XXXX)
       try {

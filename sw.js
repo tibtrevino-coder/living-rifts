@@ -1,4 +1,4 @@
-const CACHE_NAME = 'living-rifts-v9';
+const CACHE_NAME = 'living-rifts-v10';
 const ASSETS = [
   './',
   './index.html',
@@ -28,6 +28,9 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
+  try {
+    if (new URL(e.request.url).origin !== self.location.origin) return;
+  } catch { return; }
   const isNav = e.request.mode === 'navigate' || e.request.url.endsWith('.html') || e.request.url.endsWith('/');
   if (isNav) {
     e.respondWith(
